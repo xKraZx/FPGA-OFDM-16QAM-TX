@@ -31,20 +31,21 @@ set xdc_files {
 
 # Specify SystemVerilog design files location   -- EDIT
 set sv_files {
-    ../rtl/cyclic_prefix_adder.sv
-    ../rtl/data_receiver_module.sv
-    ../rtl/frame_builder.sv
-    ../rtl/fsm_controler.sv
-    ../rtl/ifft.sv
-    ../rtl/ofdm_module.sv
-    ../rtl/qam_mapper.sv
-    ../rtl/uart_handler.sv
+    ../rtl/ofdm_module/cyclic_prefix_adder.sv
+    ../rtl/data_receiver_module/data_receiver_module.sv
+    ../rtl/ofdm_module/frame_builder.sv
+    ../rtl/ofdm_module/fsm_controler.sv
+    ../rtl/ofdm_module/ifft.sv
+    ../rtl/ofdm_module/ofdm_module.sv
+    ../rtl/ofdm_module/qam_mapper.sv
+    ../rtl/data_receiver_module/uart_handler.sv
+    ../rtl/data_receiver_module/fifo.sv
     rtl/top_fpga_basys3.sv
 }
 
 # Specify Verilog design files location         -- EDIT
 set verilog_files {
-    ../rtl/fifo.v
+
  }
 
 # Specify VHDL design files location            -- EDIT
