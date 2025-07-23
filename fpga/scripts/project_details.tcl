@@ -13,10 +13,10 @@
 #                   Project details                   #
 #-----------------------------------------------------#
 # Project name                                  -- EDIT
-set project_name vga_project
+set project_name fpga_module
 
 # Top module name                               -- EDIT
-set top_module top_vga_basys3
+set top_module top_fpga_basys3
 
 # FPGA device
 set target xc7a35tcpg236-1
@@ -26,40 +26,33 @@ set target xc7a35tcpg236-1
 #-----------------------------------------------------#
 # Specify .xdc files location                   -- EDIT
 set xdc_files {
-    constraints/top_vga_basys3.xdc
+    constraints/top_fpga_basys3.xdc
 }
 
 # Specify SystemVerilog design files location   -- EDIT
 set sv_files {
-    ../rtl/vga_pkg.sv
-    ../rtl/vga_timing.sv
-    ../rtl/draw_bg.sv
-    ../rtl/top_vga.sv
-    ../rtl/draw_rect.sv
-    ../rtl/draw_rect_ctl.sv
-    ../rtl/vga_if.sv
-    ../rtl/draw_mouse.sv
-    ../rtl/image_rom.sv
-    ../rtl/delay.sv 
-    ../rtl/font_rom.sv 
-    ../rtl/draw_rect_char.sv
-    ../rtl/char_rom.sv
-    rtl/top_vga_basys3.sv
+    ../rtl/cyclic_prefix_adder.sv
+    ../rtl/data_receiver_module.sv
+    ../rtl/frame_builder.sv
+    ../rtl/fsm_controler.sv
+    ../rtl/ifft.sv
+    ../rtl/ofdm_module.sv
+    ../rtl/qam_mapper.sv
+    ../rtl/uart_handler.sv
+    rtl/top_fpga_basys3.sv
 }
 
 # Specify Verilog design files location         -- EDIT
 set verilog_files {
-    ../rtl/clk_instance_clk_wiz.v
+    ../rtl/fifo.v
  }
 
 # Specify VHDL design files location            -- EDIT
 set vhdl_files {
-   ../rtl/MouseCtl.vhd
-   ../rtl/Ps2Interface.vhd
-   ../rtl/MouseDisplay.vhd
+
 }
 
 # Specify files for a memory initialization     -- EDIT
  set mem_files {
-    ../rtl/image_rom.data
+
  }

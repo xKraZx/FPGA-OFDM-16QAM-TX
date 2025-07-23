@@ -220,7 +220,7 @@ set_property PACKAGE_PIN J1 [get_ports {JA1}]
 	#set_property IOSTANDARD LVCMOS33 [get_ports {JXADC[3]}]
 ##Sch name = XA1_N
 #set_property PACKAGE_PIN K3 [get_ports {JXADC[4]}]
-	#set_property IOSTANDARD LVCMOS33 [get_ports {JXADC[4]}]
+	#set_property IOSTANDARD LVCMOS33 [get_portop_data_receiver_modulets {JXADC[4]}]
 ##Sch name = XA2_N
 #set_property PACKAGE_PIN M3 [get_ports {JXADC[5]}]
 	#set_property IOSTANDARD LVCMOS33 [get_ports {JXADC[5]}]
