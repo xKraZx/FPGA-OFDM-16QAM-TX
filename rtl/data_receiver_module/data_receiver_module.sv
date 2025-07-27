@@ -16,39 +16,32 @@ module data_receiver_module
 );
 
 // Wewnętrzne sygnały
-logic [7:0] rx_data;
+logic [7:0] byte_data;
 logic       byte_valid;
 logic       buffer_ready;
 
 
 // UART Handler instancja
-uart_handler 
-#(
-    .CLK_FREQ(CLK_FREQ),
-    .BAUD_RATE(BAUD_RATE)
-) 
-uart_inst 
+uart_handler uart_inst 
 (
     .clk(clk),
     .rst(rst),
     .rx(rx),
-    .rx_data(rx_data),
-    .byte_valid(byte_valid),
-    .buffer_ready(buffer_ready)
+    .received_byte(byte_data),
+    .byte_valid(byte_valid)
 );
 
 
 // FIFO instancja
-fifo fifo_inst 
-(
-    .clk(clk),
-    .rst(rst),
-    .data_in(rx_data),
-    .write_en(byte_valid),
-    .read_en(data_received),
-    .data_out(data_out),
-    .data_ready(data_ready),
-    .buffer_ready(buffer_ready)
+fifo #(
+    .B(8), // number of bits in a word
+    .W(4)  // number of address bits
+) fifo_inst (
+    .clk,
+    .reset(rst),
+    .wr(byte_valid),
+    .w_data(byte_data),
+    .r_data(data_out)
 );
 
 
