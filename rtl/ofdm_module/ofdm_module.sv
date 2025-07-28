@@ -17,6 +17,10 @@ module ofdm_module
     logic [15:0] qam_im [0:47];
     logic        symbols_ready, symbols_received;
 
+    logic [15:0] frame_re [0:63];
+    logic [15:0] frame_im [0:63];
+    logic        frame_ready, frame_received;
+
 qam_mapper qam_inst 
 (
     .clk(clk),
@@ -29,5 +33,20 @@ qam_mapper qam_inst
     .symbols_received(symbols_received),
     .data_received(data_received)
 );
+
+frame_builder fb_inst 
+(
+    .clk(clk),
+    .rst(rst),
+    .qam_re(qam_re),
+    .qam_im(qam_im),
+    .symbols_ready(symbols_ready),
+    .symbols_received(symbols_received),
+    .frame_re(frame_re),
+    .frame_im(frame_im),
+    .frame_ready(frame_ready),
+    .frame_received(frame_received)
+);
+
     
 endmodule
