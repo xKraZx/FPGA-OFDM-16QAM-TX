@@ -1,58 +1,49 @@
-/**
- * San Jose State University
- * EE178 Lab #4
- * Author: prof. Eric Crabilla
- *
- * Modified by:
- * 2025  AGH University of Science and Technology
- * MTM UEC2
- * Piotr Kaczmarczyk
- *
- * Description:
- * Top level synthesizable module including the project top and all the FPGA-referred modules.
- */
 
-module top_fpga_basys3 (
-        input  wire clk,
-        input  wire btnC
-    );
+module top_fpga_basys3 
+(
+    input  logic        clk,
+    input  logic        rst,
 
-    timeunit 1ns;
-    timeprecision 1ps;
+    input  logic        uart_rx,
+    input logic         uart_tx,
 
-    /**
-     * Local variables and signals
-     */
+    output logic [7:0]  ofdm_sample,
+    output logic        sample_valid
+);
 
-    wire clk100MHz;
-    wire clk40MHz;
+    logic [383:0] data_buffer;
+    logic         data_ready, data_received;
+    logic         ofdm_valid, ofdm_accepted;
 
+data_receiver_module 
+#(
+    .CLK_FREQ(50000000),
+    .BAUD_RATE(9600)
+) 
+data_rx 
+(
+    .clk(clk),
+    .rst(rst),
+    .rx(uart_rx),
+    .data_out(data_buffer),
+    .data_ready(data_ready),
+    .data_received(data_received)
+);
 
-    (* KEEP = "TRUE" *)
-    (* ASYNC_REG = "TRUE" *)
-    // For details on synthesis attributes used above, see AMD Xilinx UG 901:
-    // https://docs.xilinx.com/r/en-US/ug901-vivado-synthesis/Synthesis-Attributes
+ofdm_module ofdm_tx 
+(
+    .clk(clk),
+    .rst(rst),
+    .data_out(data_buffer),
+    .data_ready(data_ready),
+    .data_received(data_received),
+    .ofdm_out(ofdm_sample),
+    .ofdm_valid(ofdm_valid),
+    .ofdm_accepted(ofdm_accepted)
+);
 
-
-    /**
-     * Signals assignments
-     */
-
-
-
-    /**
-     * FPGA submodules placement
-     */
-
-    clk_instance_clk_wiz clocking_device
-    (
-        // Clock out ports  
-        .clk100MHz(clk100MHz),
-        .clk40MHz(clk40MHz),
-        // Clock in ports
-        .clk(clk)
-    );
-
+    assign ofdm_accepted = ofdm_valid;  
+    assign sample_valid  = ofdm_valid;
 
 
 endmodule
