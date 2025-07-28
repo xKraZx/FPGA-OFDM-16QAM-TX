@@ -21,6 +21,10 @@ module ofdm_module
     logic [15:0] frame_im [0:63];
     logic        frame_ready, frame_received;
 
+    logic [15:0] time_re [0:63];
+    logic [15:0] time_im [0:63];
+    logic        ifft_valid;
+    
 qam_mapper qam_inst 
 (
     .clk(clk),
@@ -48,5 +52,16 @@ frame_builder fb_inst
     .frame_received(frame_received)
 );
 
+ifft ifft_inst (
+    .clk(clk),
+    .rst(rst),
+    .freq_data_re(frame_re),
+    .freq_data_im(frame_im),
+    .frame_ready(frame_ready),
+    .time_data_re(time_re),
+    .time_data_im(time_im),
+    .ifft_valid(ifft_valid),
+    .frame_received(frame_received)
+);
     
 endmodule
