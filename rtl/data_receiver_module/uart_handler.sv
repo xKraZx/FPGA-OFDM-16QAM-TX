@@ -2,8 +2,9 @@ module uart_handler (
     input  logic clk,
     input  logic rst,
     input  logic rx,
-    output wire        byte_flag_out,
-    output wire [7:0]  received_byte_out
+    input logic ok_to_send,
+    output logic        byte_valid,
+    output logic [7:0]  byte_to_send
 );
 
     timeunit 1ns;
@@ -17,44 +18,41 @@ module uart_handler (
     } state, state_next;
 
     logic [7:0] uart_received_data;
-    logic [7:0] received_byte;
 
     logic rd_uart, rd_next;
     wire rx_empty;
 
-    logic byte_flag, byte_flag_next;
-
-    assign byte_flag_out = byte_flag;
-    assign received_byte_out = received_byte;
+    logic byte_valid_next;
 
     // FSM state register and control logic
     always_ff @(posedge clk) begin
         if (rst) begin
             state <= IDLE;
             rd_uart <= 0;
-            byte_flag <= 0;
+            byte_valid <= 0;
         end else begin
             state <= state_next;
             rd_uart <= rd_next;
-            byte_flag <= byte_flag_next;
+            byte_valid <= byte_valid_next;
         end
     end
 
     // Byte capture logic
     always_ff @(posedge clk) begin
-        if (state_next == RECEIVE)
-            received_byte <= uart_received_data;
+        if (state_next == RECEIVE) begin
+            byte_to_send <= uart_received_data;
+        end
     end
 
     // FSM next state and output logic
     always_comb begin
         state_next = state;
         rd_next = 1'b0;
-        byte_flag_next = 1'b0;
+        byte_valid_next = 1'b0;
 
         case (state)
             IDLE: begin
-                if (!rx_empty) begin
+                if (!rx_empty && ok_to_send) begin
                     rd_next = 1'b1;
                     state_next = RECEIVE_PREPARE;
                 end
@@ -63,7 +61,7 @@ module uart_handler (
             RECEIVE_PREPARE: state_next = RECEIVE;
 
             RECEIVE: begin
-                byte_flag_next = 1'b1;
+                byte_valid_next = 1'b1;
                 state_next = IDLE;
             end
 
