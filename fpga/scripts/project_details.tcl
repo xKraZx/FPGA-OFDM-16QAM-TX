@@ -45,7 +45,9 @@ set sv_files {
 
 # Specify Verilog design files location         -- EDIT
 set verilog_files {
-
+    ../rtl/data_receiver_module/uart_rx.v
+    ../rtl/data_receiver_module/uart_tx.v
+    ../rtl/data_receiver_module/mod_m_counter.v
  }
 
 # Specify VHDL design files location            -- EDIT
