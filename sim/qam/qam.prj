@@ -1,6 +1,5 @@
 
-sv work ../../rtl/qam.sv \
-        ../../rtl/qam_mapper.sv \
-        ../../tb/qam_tb.sv
+sv work ../../rtl/ofdm_module/qam.sv \
+        qam_tb.sv
 
 verilog work ../common/glbl.v
