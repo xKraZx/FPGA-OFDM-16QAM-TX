@@ -39,7 +39,7 @@ module qam_mapper
 
     genvar i;
     generate
-        for (i = 0; i < 24; i = i + 1) begin : qam_blocks
+        for (i = 0; i < 48; i = i + 1) begin : qam_blocks
             qam u_qam (
                 .bits_in(data[4*i +: 4]),
                 .i_out(qam_re_out_r[i]),
