@@ -8,8 +8,8 @@ module qam_mapper
     input  logic         data_valid_in_l,
     output logic         data_ready_out_l, 
 
-    output logic [15:0]  qam_re_out_r [0:47],
-    output logic [15:0]  qam_im_out_r [0:47],
+    output logic signed [15:0]  qam_re_out_r [0:47],
+    output logic signed [15:0]  qam_im_out_r [0:47],
     output logic         symbols_valid_out_r,
     input  logic         symbols_ready_in_r
 );
