@@ -1,0 +1,15 @@
+
+
+sv work ../../rtl/data_receiver_module/data_receiver_module.sv \
+        ../../rtl/data_receiver_module/uart_handler.sv \
+        ../../rtl/data_receiver_module/shift_buffer.sv \
+        data_receiver_module_tb.sv
+
+
+verilog work ../../rtl/data_receiver_module/uart_tx.v \
+                ../../rtl/data_receiver_module/uart_rx.v \
+                ../../rtl/data_receiver_module/fifo.v \
+                ../../rtl/data_receiver_module/uart.v \
+                ../../rtl/data_receiver_module/mod_m_counter.v
+
+verilog work ../common/glbl.v
