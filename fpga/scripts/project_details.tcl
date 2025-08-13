@@ -39,7 +39,7 @@ set sv_files {
     ../rtl/ofdm_module/ofdm_module.sv
     ../rtl/ofdm_module/qam_mapper.sv
     ../rtl/data_receiver_module/uart_handler.sv
-    ../rtl/data_receiver_module/fifo.sv
+    ../rtl/ofdm_module/16_qam.sv
     rtl/top_fpga_basys3.sv
 }
 
@@ -48,6 +48,7 @@ set verilog_files {
     ../rtl/data_receiver_module/uart_rx.v
     ../rtl/data_receiver_module/uart_tx.v
     ../rtl/data_receiver_module/mod_m_counter.v
+    ../rtl/data_receiver_module/fifo.v
  }
 
 # Specify VHDL design files location            -- EDIT
