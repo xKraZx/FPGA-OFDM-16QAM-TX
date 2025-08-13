@@ -1,0 +1,6 @@
+
+sv work ../../rtl/qam_mapper.sv \
+		../../rtl/qam.sv \
+        ../../tb/qam_mapper_tb.sv
+
+verilog work ../common/glbl.v
