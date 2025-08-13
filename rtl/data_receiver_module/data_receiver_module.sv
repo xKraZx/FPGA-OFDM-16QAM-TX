@@ -11,7 +11,7 @@ module data_receiver_module
 
     // Interface to OFDM block
     input  logic         data_received, // sygnał, że OFDM przyjął dane
-    output logic [191:0]   data_out,   
+    output logic [23:0][7:0]   data_out,   
     output logic         data_ready // sygnał informujący, że dane gotowe
 );
 
@@ -22,7 +22,11 @@ logic       buffer_ready;
 
 
 // UART Handler instancja
-uart_handler uart_inst 
+uart_handler #(
+    .BAUD_RATE(BAUD_RATE),
+    .CLK_FREQ(CLK_FREQ)
+)
+uart_inst 
 (
     .clk(clk),
     .rst(rst),
@@ -47,8 +51,8 @@ fifo #(
 );*/
 
 shift_buffer shift_buffer_inst(
-    .clk,
-    .rst,
+    .clk(clk),
+    .rst(rst),
     .valid_in(byte_valid),
     .data_in(byte_data),
     .frame_received(data_received),

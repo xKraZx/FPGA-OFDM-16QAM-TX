@@ -1,4 +1,9 @@
-module uart_handler (
+module uart_handler
+#(
+    parameter CLK_FREQ   = 100_000_000,
+    parameter BAUD_RATE  = 115200
+)
+(
     input  logic clk,
     input  logic rst,
     input  logic rx,
@@ -9,6 +14,9 @@ module uart_handler (
 
     timeunit 1ns;
     timeprecision 1ps;
+    
+    parameter OVERSAMPLING = 16;
+    parameter DVSR = CLK_FREQ / (BAUD_RATE * OVERSAMPLING);  
 
     // FSM states
     enum bit [1:0] {
@@ -39,7 +47,7 @@ module uart_handler (
 
     // Byte capture logic
     always_ff @(posedge clk) begin
-        if (state_next == RECEIVE) begin
+        if (state_next == RECEIVE && state == RECEIVE_PREPARE) begin
             byte_to_send <= uart_received_data;
         end
     end
@@ -52,7 +60,7 @@ module uart_handler (
 
         case (state)
             IDLE: begin
-                if (!rx_empty && ok_to_send) begin
+                if (!rx_empty) begin
                     rd_next = 1'b1;
                     state_next = RECEIVE_PREPARE;
                 end
@@ -62,7 +70,17 @@ module uart_handler (
 
             RECEIVE: begin
                 byte_valid_next = 1'b1;
-                state_next = IDLE;
+
+                if (ok_to_send) begin
+                    if (!rx_empty) begin
+                        rd_next = 1'b1;
+                        state_next = RECEIVE_PREPARE;
+                    end else begin
+                        state_next = IDLE;
+                    end
+                end else begin
+                    state_next = RECEIVE;
+                end
             end
 
             default: state_next = IDLE;
@@ -73,9 +91,9 @@ module uart_handler (
     uart #(
         .DBIT(8),
         .SB_TICK(16),
-        .DVSR(54),
+        .DVSR(DVSR),
         .DVSR_BIT(6),
-        .FIFO_W(2)
+        .FIFO_W(5)
     ) u_uart (
         .clk(clk),
         .reset(rst),
