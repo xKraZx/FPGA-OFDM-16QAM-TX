@@ -6,28 +6,30 @@ module qam_mapper_tb;
 
     logic clk;
     logic rst;
-    logic [3:0] data_in;     
-    logic symbols_received;
-    logic [15:0] qam_re [0:47];
-    logic [15:0] qam_im [0:47];
-    logic data_received;
-    logic symbols_ready;
-    logic [191:0] data_to_map;
-    logic data_ready;
+
+    logic [191:0]   data_to_map;
+    logic         data_valid;
+    logic         data_ready; 
+
+    logic signed [15:0]  qam_re [0:47];
+    logic signed [15:0]  qam_im [0:47];
+    logic         symbols_valid;
+    logic         symbols_ready;
 
     initial clk = 0;
     always #(CLK_PERIOD/2) clk = ~clk;
 
-    qam_mapper uut (
+    qam_mapper dut (
         .clk(clk),
         .rst(rst),
-        .data_to_map(data_to_map),
-        .data_ready(data_ready),
-        .qam_re(qam_re),
-        .qam_im(qam_im),
-        .symbols_ready(symbol_ready),
-        .symbols_received(symbols_received),
-        .data_received(data_received)
+        .data_to_map_in_l(data_to_map),
+        .data_valid_in_l(data_valid),
+        .data_ready_out_l(data_ready), 
+    
+        .qam_re_out_r(qam_re),
+        .qam_im_out_r(qam_im),
+        .symbols_valid_out_r(symbols_valid),
+        .symbols_ready_in_r(symbols_ready)
     );
 
     reg [31:0] i;
@@ -36,21 +38,34 @@ module qam_mapper_tb;
         $display("Start testu QAM_MAPPER");
         rst = 1;
         data_to_map = '0;
-        data_ready = 0;
-        symbols_received = 0;
+        data_valid = 0;
+        symbols_ready = 0;
         #(2*CLK_PERIOD);
         rst = 0;
 
-        for (i = 0; i < 24; i++) begin
+        for (i = 0; i < 48; i++) begin
             data_to_map[4*i +: 4] = i[3:0];
         end
 
-        data_ready=1;
-        @(posedge clk);
-        data_ready=0;
+        $display("Czekanie na qam_mapper");
+        wait(data_ready == 1);
 
-        $display("qam_re[0]=%0d qam_im[0]=%0d", qam_re[0], qam_im[0]);
-        $display("qam_re[1]=%0d qam_im[1]=%0d", qam_re[1], qam_im[1]);
+        $display("Wprowadzenie danych");
+        data_valid=1;
+        @(posedge clk);
+        #CLK_PERIOD;
+        data_valid=0;
+
+        $display("Oczekiwanie na symbole");
+        wait(symbols_valid == 1);
+
+        for (i = 0; i < 48; i++) begin
+            $display("qam_re[0]=%0d qam_im[0]=%0d", qam_re[i], qam_im[i]);
+        end
+
+        symbols_ready=1;
+        @(posedge clk);
+        symbols_ready=0;
     
         #(20*CLK_PERIOD);
         $display("Koniec testu QAM_MAPPER");
