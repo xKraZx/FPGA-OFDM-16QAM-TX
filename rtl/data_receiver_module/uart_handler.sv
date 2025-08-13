@@ -39,7 +39,7 @@ module uart_handler (
 
     // Byte capture logic
     always_ff @(posedge clk) begin
-        if (state_next == RECEIVE) begin
+        if (state_next == RECEIVE && state == RECEIVE_PREPARE) begin
             byte_to_send <= uart_received_data;
         end
     end
@@ -52,7 +52,7 @@ module uart_handler (
 
         case (state)
             IDLE: begin
-                if (!rx_empty && ok_to_send) begin
+                if (!rx_empty) begin
                     rd_next = 1'b1;
                     state_next = RECEIVE_PREPARE;
                 end
@@ -62,7 +62,17 @@ module uart_handler (
 
             RECEIVE: begin
                 byte_valid_next = 1'b1;
-                state_next = IDLE;
+
+                if (ok_to_send) begin
+                    if (!rx_empty) begin
+                        rd_next = 1'b1;
+                        state_next = RECEIVE_PREPARE;
+                    end else begin
+                        state_next = IDLE;
+                    end
+                end else begin
+                    state_next = RECEIVE;
+                end
             end
 
             default: state_next = IDLE;
@@ -75,7 +85,7 @@ module uart_handler (
         .SB_TICK(16),
         .DVSR(54),
         .DVSR_BIT(6),
-        .FIFO_W(2)
+        .FIFO_W(5)
     ) u_uart (
         .clk(clk),
         .reset(rst),
