@@ -36,9 +36,9 @@ module uart_handler_tb;
         .clk(clk),
         .rst(rst),
         .rx(rx),
-        .ok_to_send(buffer_ready),
-        .byte_to_send(byte_data),
-        .byte_valid(byte_valid)
+        .byte_ready_in(buffer_ready),
+        .byte_data_out(byte_data),
+        .byte_valid_out(byte_valid)
     );
 
 
