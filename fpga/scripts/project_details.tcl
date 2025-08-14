@@ -38,6 +38,7 @@ set sv_files {
     ../rtl/ofdm_module/ifft.sv
     ../rtl/ofdm_module/ofdm_module.sv
     ../rtl/ofdm_module/qam_mapper.sv
+    ../rtl/ofdm_module/qam.sv
     ../rtl/data_receiver_module/uart_handler.sv
     ../rtl/ofdm_module/16_qam.sv
     rtl/top_fpga_basys3.sv

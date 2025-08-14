@@ -10,9 +10,9 @@ module data_receiver_module
     input  logic rx,
 
     // Interface to OFDM block
-    input  logic         data_received, // sygnał, że OFDM przyjął dane
-    output logic [23:0][7:0]   data_out,   
-    output logic         data_ready // sygnał informujący, że dane gotowe
+    input  logic         module_data_ready_in,
+    output logic [23:0][7:0]   module_data_out,   
+    output logic         module_data_valid_out
 );
 
 // Wewnętrzne sygnały
@@ -31,9 +31,9 @@ uart_inst
     .clk(clk),
     .rst(rst),
     .rx(rx),
-    .ok_to_send(buffer_ready),
-    .byte_to_send(byte_data),
-    .byte_valid(byte_valid)
+    .byte_ready_in(buffer_ready),
+    .byte_data_out(byte_data),
+    .byte_valid_out(byte_valid)
 );
 
 
@@ -53,12 +53,12 @@ fifo #(
 shift_buffer shift_buffer_inst(
     .clk(clk),
     .rst(rst),
-    .valid_in(byte_valid),
-    .data_in(byte_data),
-    .frame_received(data_received),
-    .frame_out(data_out),
-    .frame_ready(data_ready),
-    .buffer_ready(buffer_ready)
+    .buffer_valid_in_l(byte_valid),
+    .buffer_data_in_l(byte_data),
+    .buffer_ready_out_l(buffer_ready),
+    .frame_ready_in_r(module_data_ready_in),
+    .frame_data_out_r(module_data_out),
+    .frame_valid_out_r(module_data_valid_out)
 );
 
 

@@ -1,14 +1,15 @@
 module shift_buffer (
     input  wire        clk,
     input  wire        rst,
-    input  wire [7:0]  data_in,
-    input  wire        valid_in,
-    input logic     frame_received,
-    output logic    buffer_ready,
-    output wire [23:0][7:0] frame_out,
-    output logic         frame_ready
+    input  wire [7:0]  buffer_data_in_l,
+    input  wire        buffer_valid_in_l,
+    output logic    buffer_ready_out_l,
+
+    input logic     frame_ready_in_r,
+    output wire [23:0][7:0] frame_data_out_r,
+    output logic         frame_valid_out_r
 );
-    logic frame_ready_nxt, buffer_ready_nxt;
+    logic frame_valid_nxt, buffer_ready_nxt;
     logic [23:0][7:0] shift_reg;
     logic [4:0]   count, count_nxt;
 
@@ -20,29 +21,29 @@ module shift_buffer (
     
     state_t state, state_nxt;
 
-    assign frame_out = shift_reg;
+    assign frame_data_out_r = shift_reg;
 
     always @(posedge clk or posedge rst) begin
         if (rst) begin
             state  <= IDLE;
-            frame_ready  <= 0;
-            buffer_ready <= 0;
+            frame_valid_out_r  <= 0;
+            buffer_ready_out_l <= 0;
             count <= 0;
         end else begin
             state <= state_nxt;
-            frame_ready <= frame_ready_nxt;
-            buffer_ready <= buffer_ready_nxt;
+            frame_valid_out_r <= frame_valid_nxt;
+            buffer_ready_out_l <= buffer_ready_nxt;
             count <= count_nxt;
         end
     end
 
     always_comb begin
-        frame_ready_nxt  = 0;
+        frame_valid_nxt  = 0;
         buffer_ready_nxt = 0;
         case (state)
             IDLE: begin
-                if (valid_in && buffer_ready) begin
-                    shift_reg = {{shift_reg[22:0]}, data_in};
+                if (buffer_valid_in_l && buffer_ready_out_l) begin
+                    shift_reg = {{shift_reg[22:0]}, buffer_data_in_l};
                     count_nxt = 1;
                     state_nxt = FILLING;
                 end
@@ -51,8 +52,8 @@ module shift_buffer (
             end
 
             FILLING: begin
-                if (valid_in && buffer_ready) begin
-                    shift_reg = {{shift_reg[22:0]}, data_in};
+                if (buffer_valid_in_l && buffer_ready_out_l) begin
+                    shift_reg = {{shift_reg[22:0]}, buffer_data_in_l};
                     count_nxt = count_nxt + 1;
                 end
                 else if (count == 24) begin
@@ -63,12 +64,12 @@ module shift_buffer (
             end
 
             FRAME_READY: begin
-                frame_ready_nxt = 1;
-                if (frame_received) begin
+                frame_valid_nxt = 1;
+                if (frame_ready_in_r) begin
                     shift_reg = '{default:0};
                     count_nxt = 0;
                     buffer_ready_nxt = 0;
-                    frame_ready_nxt = 0;
+                    frame_valid_nxt = 0;
                     state_nxt = IDLE;
                 end
             end

@@ -15,9 +15,8 @@ module data_receiver_module_tb;
     logic rst;
     logic rx;
 
-    logic data_received;
     logic [23:0][7:0] data_out;
-    logic data_ready;
+    logic data_valid, data_ready;
 
     // Instancja modułu
     data_receiver_module
@@ -29,9 +28,9 @@ module data_receiver_module_tb;
         .clk(clk),
         .rst(rst),
         .rx(rx),
-        .data_received(data_received),
-        .data_out(data_out),
-        .data_ready(data_ready)
+        .module_data_ready_in(data_ready),
+        .module_data_out(data_out),
+        .module_data_valid_out(data_valid)
     );
 
     // Generacja zegara
@@ -77,7 +76,7 @@ module data_receiver_module_tb;
         // Inicjalizacja
         rx = 1;
         rst = 1;
-        data_received = 0;
+        data_ready = 0;
         #(5 * CLK_PERIOD);
 
         // Zwolnienie resetu
@@ -94,7 +93,7 @@ module data_receiver_module_tb;
 
         // Czekaj aż dane zostaną zbuforowane
         $display("Waiting for data");
-        //wait (data_ready == 1);
+        wait (data_valid == 1);
 
         $display("Frame received:");
         $display("data_out = %h", data_out);
@@ -104,9 +103,9 @@ module data_receiver_module_tb;
         
         #CLK_PERIOD;
         // Zasymuluj odczyt danych przez blok OFDM
-        data_received = 1;
+        data_ready = 1;
         #(CLK_PERIOD);
-        data_received = 0;
+        data_ready = 0;
 
         // Poczekaj chwilę na zakończenie
         #(10 * CLK_PERIOD);
@@ -115,7 +114,7 @@ module data_receiver_module_tb;
     end
 
     assert property (@(posedge clk) disable iff (rst) 
-        data_ready |-> $past(data_ready,1) || $stable(data_out));
+        data_valid |-> $past(data_valid,1) || $stable(data_out));
     
     
 endmodule

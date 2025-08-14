@@ -4,8 +4,8 @@ module frame_builder
     input  logic        clk,
     input  logic        rst,
 
-    input  logic [15:0] qam_re [0:47],   
-    input  logic [15:0] qam_im [0:47],
+    input  logic signed [15:0] qam_re [0:47],   
+    input  logic signed [15:0] qam_im [0:47],
     input  logic        symbols_ready,   
     output logic        symbols_received,
 
