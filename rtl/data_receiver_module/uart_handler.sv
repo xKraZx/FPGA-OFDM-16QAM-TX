@@ -7,9 +7,9 @@ module uart_handler
     input  logic clk,
     input  logic rst,
     input  logic rx,
-    input logic ok_to_send,
-    output logic        byte_valid,
-    output logic [7:0]  byte_to_send
+    input logic byte_ready_in,
+    output logic        byte_valid_out,
+    output logic [7:0]  byte_data_out
 );
 
     timeunit 1ns;
@@ -37,18 +37,18 @@ module uart_handler
         if (rst) begin
             state <= IDLE;
             rd_uart <= 0;
-            byte_valid <= 0;
+            byte_valid_out <= 0;
         end else begin
             state <= state_next;
             rd_uart <= rd_next;
-            byte_valid <= byte_valid_next;
+            byte_valid_out <= byte_valid_next;
         end
     end
 
     // Byte capture logic
     always_ff @(posedge clk) begin
         if (state_next == RECEIVE && state == RECEIVE_PREPARE) begin
-            byte_to_send <= uart_received_data;
+            byte_data_out <= uart_received_data;
         end
     end
 
@@ -71,7 +71,7 @@ module uart_handler
             RECEIVE: begin
                 byte_valid_next = 1'b1;
 
-                if (ok_to_send) begin
+                if (byte_ready_in) begin
                     if (!rx_empty) begin
                         rd_next = 1'b1;
                         state_next = RECEIVE_PREPARE;
