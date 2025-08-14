@@ -4,7 +4,7 @@ module qam_mapper
     input  logic         clk,
     input  logic         rst,
 
-    input  logic [191:0]   data_to_map_in_l,
+    input  logic [23:0][7:0]   data_to_map_in_l,
     input  logic         data_valid_in_l,
     output logic         data_ready_out_l, 
 
@@ -15,7 +15,7 @@ module qam_mapper
 );
 
     logic data_ready_nxt;
-    logic [191:0] data;
+    logic [47:0][3:0] data_4bits;
 
     always_ff @(posedge clk) begin
         if (rst) begin
@@ -25,7 +25,7 @@ module qam_mapper
             data_ready_out_l <= data_ready_nxt;
 
             if (data_valid_in_l && data_ready_out_l) begin
-                data <= data_to_map_in_l;
+                data_4bits <= data_to_map_in_l;
                 symbols_valid_out_r <= 1;
             end
             if (symbols_valid_out_r && symbols_ready_in_r) begin
@@ -41,7 +41,7 @@ module qam_mapper
     generate
         for (i = 0; i < 48; i = i + 1) begin : qam_blocks
             qam u_qam (
-                .bits_in(data[4*i +: 4]),
+                .bits_in(data_4bits[i]),
                 .i_out(qam_re_out_r[i]),
                 .q_out(qam_im_out_r[i])
             );
