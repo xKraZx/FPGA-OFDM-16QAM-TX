@@ -31,4 +31,73 @@ module ifft_frame_builder
             32, 33, 34, 35, 36, 37, 0, 27, 28, 29, 30, 31
     }
 
+
+    // wewnętrzne bufory
+    logic signed [15:0] internal_re [0:63];
+    logic signed [15:0] internal_im [0:63];
+
+    logic signed [15:0] pilots_re [3:0];
+    logic signed [15:0] pilots_im [3:0];
+
+    // FSM
+    typedef enum logic [1:0] {IDLE, BUSY} state_t;
+    state_t state;
+
+    integer IDX_ctr;
+
+    always_comb begin
+        case(state)
+            IDLE: begin
+                symbols_ready_out_l = 1'b1;
+                frame_valid_out_r = 1'b0;
+            end
+            BUSY: begin
+                symbols_ready_out_l = 1'b0;
+                frame_valid_out_r = 1'b1;
+                // przygotowanie 32-bitowych słów
+                for (IDX_ctr = 0; IDX_ctr < 64; IDX_ctr=IDX_ctr+1) begin
+                    frame_out_r[IDX_ctr] = {internal_re[IDX_ctr], internal_im[IDX_ctr]};
+                end
+                // wstawienie pilotów
+                frame_out_r[PILOT_IDX[0]] <= '{pilots_re[0], pilots_im[0]};
+                frame_out_r[PILOT_IDX[1]] <= '{pilots_re[1], pilots_im[1]};
+                frame_out_r[PILOT_IDX[2]] <= '{pilots_re[2], pilots_im[2]};
+                frame_out_r[PILOT_IDX[3]] <= '{pilots_re[3], pilots_im[3]};
+            end
+        endcase
+    end
+
+    always_ff @(posedge clk) begin
+        if (rst) begin
+            state     <= IDLE;
+
+            for (IDX_ctr = 0; IDX_ctr < 12; IDX_ctr=IDX_ctr+1) begin
+                internal_re[GUARD_NULL_IDX[IDX_ctr]] <= 0;
+                internal_im[GUARD_NULL_IDX[IDX_ctr]] <= 0;
+            end
+
+        end else begin
+            case(state)
+                IDLE: begin
+                    if (symbols_valid_in_l && symbols_ready_out_l) begin
+
+                        // wstawienie danych z mappera
+                        for (IDX_ctr = 0; IDX_ctr < 48; IDX_ctr=IDX_ctr+1) begin
+                            internal_re[DATA_IDX[IDX_ctr]] <= in_re[IDX_ctr];
+                            internal_im[DATA_IDX[IDX_ctr]] <= in_im[IDX_ctr];
+                        end
+
+                        state <= BUSY;
+                    end
+                end
+
+                BUSY: begin
+                    if (frame_ready_in_r && frame_valid_out_r) begin
+                        state <= IDLE;
+                    end
+                end
+            endcase
+        end
+    end
+
 endmodule
