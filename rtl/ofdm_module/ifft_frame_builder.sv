@@ -39,6 +39,25 @@ module ifft_frame_builder
     logic signed [15:0] pilots_re [3:0];
     logic signed [15:0] pilots_im [3:0];
 
+    // --- PN generator do pilotów (7-bit LFSR) ---
+    logic [6:0] lfsr;
+
+    always_ff @(posedge clk) begin
+        if (rst) begin
+            pilots_re <= '{default:0};
+            pilots_im <= '{default:0};
+            lfsr = 7'b1111111;
+        end else begin
+            if (symbols_valid_in_l && symbols_ready_out_l) begin
+                lfsr <= {lfsr[5:0], lfsr[6] ^ lfsr[5]};
+                pilots_re[0] <= lfsr[0] ? 16'sd1 : -16'sd1;
+                pilots_re[1] <= lfsr[1] ? 16'sd1 : -16'sd1;
+                pilots_re[2] <= lfsr[2] ? 16'sd1 : -16'sd1;
+                pilots_re[3] <= lfsr[3] ? 16'sd1 : -16'sd1;
+            end
+        end
+    end
+
     // FSM
     typedef enum logic [1:0] {IDLE, BUSY} state_t;
     state_t state;
