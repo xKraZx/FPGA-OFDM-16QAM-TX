@@ -13,5 +13,19 @@ module ifft_wrapper
     input  logic        ifft_ready_in_r
 );
     
+  ifft u_ifft (
+    .aclk(aclk),
+    .s_axis_config_tdata(s_axis_config_tdata),
+    .s_axis_config_tvalid(s_axis_config_tvalid),
+    .s_axis_config_tready(s_axis_config_tready),
+    .s_axis_data_tdata(s_axis_data_tdata),
+    .s_axis_data_tvalid(s_axis_data_tvalid),
+    .s_axis_data_tready(s_axis_data_tready),
+    .s_axis_data_tlast(s_axis_data_tlast),
+    .m_axis_data_tdata(m_axis_data_tdata),
+    .m_axis_data_tvalid(m_axis_data_tvalid),
+    .m_axis_data_tready(m_axis_data_tready),
+    .m_axis_data_tlast(m_axis_data_tlast)
+  );
     
 endmodule
