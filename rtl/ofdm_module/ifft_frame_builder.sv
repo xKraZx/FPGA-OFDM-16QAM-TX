@@ -23,13 +23,13 @@ module ifft_frame_builder
             22, 23, 24, 25, 26           // +22 … +26
     };
 
-    localparam int PIL_IDX [0:3] = '{
+    localparam int PILOT_IDX [0:3] = '{
             43, 57, 7, 21
     };
 
     localparam int GUARD_NULL_IDX [0:11] = '{
             32, 33, 34, 35, 36, 37, 0, 27, 28, 29, 30, 31
-    }
+    };
 
 
     // wewnętrzne bufory
@@ -46,7 +46,7 @@ module ifft_frame_builder
         if (rst) begin
             pilots_re <= '{default:0};
             pilots_im <= '{default:0};
-            lfsr = 7'b1111111;
+            lfsr <= 7'b1111111;
         end else begin
             if (symbols_valid_in_l && symbols_ready_out_l) begin
                 lfsr <= {lfsr[5:0], lfsr[6] ^ lfsr[5]};
@@ -62,7 +62,7 @@ module ifft_frame_builder
     typedef enum logic [1:0] {IDLE, BUSY} state_t;
     state_t state;
 
-    integer IDX_ctr;
+    integer IDX_ctr1, IDX_ctr2, IDX_ctr3;
 
     always_comb begin
         case(state)
@@ -74,14 +74,14 @@ module ifft_frame_builder
                 symbols_ready_out_l = 1'b0;
                 frame_valid_out_r = 1'b1;
                 // przygotowanie 32-bitowych słów
-                for (IDX_ctr = 0; IDX_ctr < 64; IDX_ctr=IDX_ctr+1) begin
-                    frame_out_r[IDX_ctr] = {internal_re[IDX_ctr], internal_im[IDX_ctr]};
+                for (IDX_ctr1 = 0; IDX_ctr1 < 64; IDX_ctr1=IDX_ctr1+1) begin
+                    frame_out_r[IDX_ctr1] = {internal_re[IDX_ctr1], internal_im[IDX_ctr1]};
                 end
                 // wstawienie pilotów
-                frame_out_r[PILOT_IDX[0]] <= '{pilots_re[0], pilots_im[0]};
-                frame_out_r[PILOT_IDX[1]] <= '{pilots_re[1], pilots_im[1]};
-                frame_out_r[PILOT_IDX[2]] <= '{pilots_re[2], pilots_im[2]};
-                frame_out_r[PILOT_IDX[3]] <= '{pilots_re[3], pilots_im[3]};
+                frame_out_r[PILOT_IDX[0]] = {pilots_re[0], pilots_im[0]};
+                frame_out_r[PILOT_IDX[1]] = {pilots_re[1], pilots_im[1]};
+                frame_out_r[PILOT_IDX[2]] = {pilots_re[2], pilots_im[2]};
+                frame_out_r[PILOT_IDX[3]] = {pilots_re[3], pilots_im[3]};
             end
         endcase
     end
@@ -90,9 +90,9 @@ module ifft_frame_builder
         if (rst) begin
             state     <= IDLE;
 
-            for (IDX_ctr = 0; IDX_ctr < 12; IDX_ctr=IDX_ctr+1) begin
-                internal_re[GUARD_NULL_IDX[IDX_ctr]] <= 0;
-                internal_im[GUARD_NULL_IDX[IDX_ctr]] <= 0;
+            for (IDX_ctr2 = 0; IDX_ctr2 < 12; IDX_ctr2=IDX_ctr2+1) begin
+                internal_re[GUARD_NULL_IDX[IDX_ctr2]] <= 0;
+                internal_im[GUARD_NULL_IDX[IDX_ctr2]] <= 0;
             end
 
         end else begin
@@ -101,9 +101,9 @@ module ifft_frame_builder
                     if (symbols_valid_in_l && symbols_ready_out_l) begin
 
                         // wstawienie danych z mappera
-                        for (IDX_ctr = 0; IDX_ctr < 48; IDX_ctr=IDX_ctr+1) begin
-                            internal_re[DATA_IDX[IDX_ctr]] <= in_re[IDX_ctr];
-                            internal_im[DATA_IDX[IDX_ctr]] <= in_im[IDX_ctr];
+                        for (IDX_ctr3 = 0; IDX_ctr3 < 48; IDX_ctr3=IDX_ctr3+1) begin
+                            internal_re[DATA_IDX[IDX_ctr3]] <= qam_re_in_l[IDX_ctr3];
+                            internal_im[DATA_IDX[IDX_ctr3]] <= qam_im_in_l[IDX_ctr3];
                         end
 
                         state <= BUSY;
