@@ -59,9 +59,11 @@ ifft_wrapper ifft_inst
     .frame_data_in_l(serial_frame),
     .frame_ready_out_l(serial_frame_ready),
     .frame_valid_in_l(serial_frame_valid),
+    .frame_last_in_l(serial_frame_last),
     .ifft_data_out_r(composite_samples),
     .ifft_valid_out_r(composite_samples_valid)
     .ifft_ready_in_r(composite_samples_ready)
+    .ifft_last_out_r(composite_samples_last)
 );
 
 cyclic_prefix_adder cp_inst 

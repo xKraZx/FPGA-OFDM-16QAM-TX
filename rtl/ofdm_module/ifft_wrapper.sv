@@ -4,21 +4,21 @@ module ifft_wrapper
     input  logic        clk,
     input  logic        rst,
 
-    input  logic [31:0] frame_data_in_l [0:63],
+    input  logic [31:0] frame_data_in_l,
     output logic        frame_ready_out_l,
     input  logic        frame_valid_in_l,
+    input logic         frame_last_in_l,
 
-    output logic [31:0] ifft_data_out_r [0:63],
+    output logic [31:0] ifft_data_out_r,
     output logic        ifft_valid_out_r,
-    input  logic        ifft_ready_in_r
+    input  logic        ifft_ready_in_r,
+    output logic        ifft_last_out_r
 );
 
     localparam logic [5:0] CP_LEN = 6'b100000;
 
     localparam logic FWD_INV = 1'b1;
     localparam logic [5:0] SCALE_SCH = 6'b101010;
-
-    localparam logic [1:0] PADDING = 2'b00;
 
 
     typedef enum logic [1:0] {STARTUP, ALLOW_TRANSACTION} state_t;
@@ -42,7 +42,7 @@ module ifft_wrapper
         case (state)
             STARTUP: begin
                 s_axis_config_tvalid = 1'b1;
-                s_axis_config_tdata = '{PADDING, SCALE_SCH, FWD_INV, PADDING, CP_LEN}
+                s_axis_config_tdata = {1'b0, SCALE_SCH, FWD_INV, 2'b0, CP_LEN};
             end
             ALLOW_TRANSACTION: begin
                 frame_ready_out_l = s_axis_data_tready;
@@ -68,7 +68,6 @@ module ifft_wrapper
                         state <= ALLOW_TRANSACTION;
                     end
                 end
-                ALLOW_TRANSACTION:
             endcase
         end
     end
