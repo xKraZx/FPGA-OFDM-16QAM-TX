@@ -56,6 +56,7 @@ module ifft_frame_builder_tb;
       symbols_valid_in_l = 1'b1;
       @(posedge clk);
       wait (symbols_ready_out_l == 1'b1);
+      #CLK_PERIOD
       @(posedge clk);
       symbols_valid_in_l = 1'b0;
     end
@@ -65,6 +66,7 @@ module ifft_frame_builder_tb;
     integer i, j;
     bit guard_ok;
     begin
+      $display("Odbior ramki");
       wait (frame_valid_out_r == 1'b1);
 
       for (i = 0; i < 64; i++) frame_snap[i] = frame_out_r[i];
@@ -90,6 +92,7 @@ module ifft_frame_builder_tb;
 
       frame_ready_in_r = 1'b1;
       @(posedge clk);
+      #CLK_PERIOD
       frame_ready_in_r = 1'b0;
     end
   endtask
@@ -100,14 +103,16 @@ module ifft_frame_builder_tb;
     rst = 1'b1;
     symbols_valid_in_l = 1'b0;
     frame_ready_in_r   = 1'b0;
+
+    $display("Pierwsza ramka");
     load_qam_input();
     #(5*CLK_PERIOD);
     rst = 1'b0;
 
     handshake_symbols();
-
     snap_and_check_frame();
-
+    
+    $display("Druga ramka");
     load_qam_input();
     qam_re_in_l[0] = 16'sd2000;
     qam_im_in_l[0] = -16'sd2000;
@@ -116,7 +121,7 @@ module ifft_frame_builder_tb;
 
     #(20*CLK_PERIOD);
     $display("Koniec: ifft_frame_builder_tb");
-    $stop;
+    $finish;
   end
 
 endmodule
