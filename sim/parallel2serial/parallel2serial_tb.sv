@@ -16,6 +16,7 @@ module parallel2serial_tb;
   logic                 valid_out_r;
   logic                 ready_in_r;
   logic [W-1:0]         data_out_r;
+  logic                 last_out_r;
 
   initial clk = 1'b0;
   always #(CLK_PERIOD/2) clk = ~clk;
@@ -31,7 +32,8 @@ module parallel2serial_tb;
     .data_in_l  (data_in_l),
     .valid_out_r(valid_out_r),
     .ready_in_r (ready_in_r),
-    .data_out_r (data_out_r)
+    .data_out_r (data_out_r),
+    .last_out_r (last_out_r)
   );
 
   task automatic init_frame();
@@ -109,17 +111,19 @@ module parallel2serial_tb;
 
     push_parallel_frame_once();
 
-    wait (out_count >= N);
-    repeat (5) @(posedge clk);
+    wait (last_out_r);
+    @(posedge clk);
+    #CLK_PERIOD;
+    @(posedge clk);
 
     if (out_count != N) begin
-      $error("Odebrano niewłaściwą liczbę beatów: %0d (oczekiwano %0d)", out_count, N);
+      $error("Odebrano niewłaściwą liczbę bajtów: %0d (oczekiwano %0d)", out_count, N);
     end else begin
-      $display("[OK] Odebrano %0d beatów w poprawnej kolejności.", out_count);
+      $display("[OK] Odebrano %0d bajtów w poprawnej kolejności.", out_count);
     end
 
     $display("Koniec: parallel2serial_tb");
-    $stop;
+    $finish;
   end
 
 endmodule
