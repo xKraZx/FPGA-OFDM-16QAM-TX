@@ -13,7 +13,8 @@ module parallel2serial #(
     // wyjście szeregowe
     output logic             valid_out_r,
     input  logic             ready_in_r,
-    output logic [W-1:0]     data_out_r
+    output logic [W-1:0]     data_out_r,
+    output logic             last_out_r
 );
 
     // wewnętrzny bufor
@@ -26,9 +27,11 @@ module parallel2serial #(
         if (!sending) begin
             ready_out_l  = 1'b1;
             valid_out_r = 1'b0;
+            last_out_r = 1'b1;
         end else begin
             ready_out_l = 1'b0;
             valid_out_r = 1'b1;
+            last_out_r = (idx == N-1) ? 1'b1 : 1'b0;
             data_out_r  = buffer[idx];
         end
     end
