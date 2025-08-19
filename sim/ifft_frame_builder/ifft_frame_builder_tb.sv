@@ -40,6 +40,14 @@ module ifft_frame_builder_tb;
   localparam int PILOT_IDX [0:3] = '{
      43, 57, 7, 21
   };
+  localparam int DATA_IDX [0:47] = '{
+            38, 39, 40, 41, 42,           // -26 … -22
+            44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56,  // -20 … -8
+            58, 59, 60, 61, 62, 63,        // -6 … -1
+            1,  2,  3,  4,  5,  6,         // +1 … +6
+            8,  9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20,  // +8 … +20
+            22, 23, 24, 25, 26             // +22 … +26
+  };
 
   task automatic load_qam_input();
     integer i;
@@ -97,6 +105,52 @@ module ifft_frame_builder_tb;
     end
   endtask
 
+  // Sprawdzenie poprawność ramki
+
+  // 1. Guardy
+  generate
+    genvar gi;
+    for (gi = 0; gi < 12; gi++) begin : GUARD_ASSERTS
+      property guard_zero_p;
+        @(posedge clk) disable iff (rst)
+          frame_valid_out_r |-> (frame_out_r[GUARD_NULL_IDX[gi]] == 32'd0);
+      endproperty
+      assert property (guard_zero_p)
+        else $error("ASSERT: Guard index %0d ≠ 0! Odczytano 0x%08x",
+                    GUARD_NULL_IDX[gi], frame_out_r[GUARD_NULL_IDX[gi]]);
+    end
+  endgenerate
+
+  // 2. Piloty
+  generate
+    genvar pi;
+    for (pi = 0; pi < 4; pi++) begin : PILOT_ASSERTS
+      property pilot_nonzero_p;
+        @(posedge clk) disable iff (rst)
+          frame_valid_out_r |-> (frame_out_r[PILOT_IDX[pi]] !== 32'd0);
+      endproperty
+      assert property (pilot_nonzero_p)
+        else $warning("ASSERT: Pilot index %0d ma zero (0x%08x)",
+                       PILOT_IDX[pi], frame_out_r[PILOT_IDX[pi]]);
+    end
+  endgenerate
+
+  // 3. Mapowanie danych
+  generate
+    genvar di;
+    for (di = 0; di < 48; di++) begin : DATA_ASSERTS
+      property data_map_p;
+        @(posedge clk) disable iff (rst)
+          frame_valid_out_r |-> 
+            (frame_out_r[DATA_IDX[di]] == { qam_re_in_l[di][15:0], qam_im_in_l[di][15:0] });
+      endproperty
+      assert property (data_map_p)
+        else $error("ASSERT: DATA idx=%0d (frame[%0d]) nie pasuje! Odczytano=0x%08x, oczekiwano={0x%04x,0x%04x}",
+                    di, DATA_IDX[di], frame_out_r[DATA_IDX[di]],
+                    qam_re_in_l[di], qam_im_in_l[di]);
+    end
+  endgenerate
+  
   initial begin
     $display("Start: ifft_frame_builder_tb");
 
