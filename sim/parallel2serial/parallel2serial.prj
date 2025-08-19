@@ -1,0 +1,5 @@
+
+sv work ../../rtl/ofdm_module/parallel2seial.sv \
+        parallel2serial_tb.sv
+
+verilog work ../common/glbl.v
