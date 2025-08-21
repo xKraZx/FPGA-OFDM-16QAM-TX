@@ -23,6 +23,7 @@ function usage {
     echo "    -t <test>  run the specified <test>"
     echo "    -g         show gui (use with -t)"
     echo "    -a         run all available tests (does not work with gui)"
+    echo "    -d         set simulation's duration"
     exit 1
 }
 
@@ -57,7 +58,7 @@ function execute_test {
     # Run simulation
     if [[ ${show_gui} ]]; then
         xelab ${XELAB_OPTS} -debug typical
-        xsim ${test_name}_tb -gui -t ${ROOT_DIR}/tools/sim_cmd.tcl
+        DURATION="${duration}" xsim ${test_name}_tb -gui -t ${ROOT_DIR}/tools/sim_cmd.tcl
     else
         xelab ${XELAB_OPTS} -standalone -runall \
         | grep -ie '^\|fatal:\|error:\|critical\|warning:' --color=always
@@ -91,11 +92,14 @@ fi
 
 cd sim
 
-while getopts aglrs:t: option; do
+duration="all";
+
+while getopts aglrd:s:t: option; do
     case ${option} in
         g) show_gui=1;;
         l) list_available_tests;;
         t) test_name=${OPTARG};;
+        d) duration=${OPTARG};;
         a) run_all;;
         *) usage;;
     esac
