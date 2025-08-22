@@ -60,4 +60,8 @@ set vhdl_files {
 # Specify files for a memory initialization     -- EDIT
  set mem_files {
 
- }
+}
+
+set ip_list {
+
+}
