@@ -2,4 +2,5 @@
 sv work ../../rtl/ofdm_module/ifft_wrapper.sv \
         ifft_wrapper_tb.sv
 
-verilog work ../common/glbl.v
+verilog work ../common/glbl.v \
+        ../../ip/ifft/ifft_sim_netlist.v
