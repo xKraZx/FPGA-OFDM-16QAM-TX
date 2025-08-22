@@ -15,13 +15,13 @@ module ifft_wrapper
     output logic        ifft_last_out_r
 );
 
-    localparam logic [5:0] CP_LEN = 6'b100000;
+    localparam logic [5:0] CP_LEN = 6'd16;
 
-    localparam logic FWD_INV = 1'b1;
+    localparam logic FWD_INV = 1'b0;
     localparam logic [5:0] SCALE_SCH = 6'b101010;
 
 
-    typedef enum logic [1:0] {STARTUP, ALLOW_TRANSACTION} state_t;
+    typedef enum logic [1:0] {STARTUP, ALLOW_TRANSACTION, RST} state_t;
     state_t state;
     
     logic s_axis_config_tvalid, s_axis_config_tready;
@@ -33,13 +33,24 @@ module ifft_wrapper
     logic m_axis_data_tvalid, m_axis_data_tready, m_axis_data_tlast;
     logic [31:0] m_axis_data_tdata;
 
+    logic rst_2cycles;
+    logic [1:0] shreg;
     
     always_comb begin
-        s_axis_config_tvalid = 1'b0;
-        s_axis_data_tready = 1'b0;
         ifft_valid_out_r = 1'b0;
 
+        s_axis_config_tvalid = 1'b0;
+        
+        s_axis_data_tvalid = 1'b0;
+        s_axis_data_tdata = 32'b0;
+        s_axis_data_tlast = 1'b0;
+
+        m_axis_data_tready = 1'b0;
+        rst_2cycles = 1'b1;
+
         case (state)
+            RST:
+                rst_2cycles = 1'b0;
             STARTUP: begin
                 s_axis_config_tvalid = 1'b1;
                 s_axis_config_tdata = {1'b0, SCALE_SCH, FWD_INV, 2'b0, CP_LEN};
@@ -60,9 +71,14 @@ module ifft_wrapper
 
     always_ff @(posedge clk) begin
         if (rst) begin
-            state <= STARTUP;
+            shreg <= 2'b11;
+            state <= RST;
         end else begin
             case (state)
+                RST: begin
+                    shreg <= {shreg[0], 1'b0};
+                    state <= |shreg == 1 ? RST : STARTUP;
+                end
                 STARTUP: begin
                     if(s_axis_config_tvalid && s_axis_config_tready) begin
                         state <= ALLOW_TRANSACTION;
@@ -73,7 +89,8 @@ module ifft_wrapper
     end
 
     ifft u_ifft (
-        .aclk(aclk),
+        .aclk(clk),
+        .aresetn(rst_2cycles),
         .s_axis_config_tdata(s_axis_config_tdata),
         .s_axis_config_tvalid(s_axis_config_tvalid),
         .s_axis_config_tready(s_axis_config_tready),
