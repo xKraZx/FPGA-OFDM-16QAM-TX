@@ -20,6 +20,9 @@ module ofdm_module
     logic [31:0] frame [0:63];
     logic        frame_valid, frame_ready;
 
+    logic [31:0] serial_frame;
+    logic        serial_frame_valid, serial_frame_ready;
+
     logic [15:0] time_re [0:63];
     logic [15:0] time_im [0:63];
     logic        ifft_valid;
@@ -49,6 +52,18 @@ ifft_frame_builder fb_inst
     .frame_valid_out_r(frame_valid),
     .frame_ready_in_r(frame_ready)
 );
+
+parallel2serial p2s_inst
+{
+    .clk(clk),
+    .rst(rst),
+    .data_in_l(frame),
+    .valid_in_l(frame_valid),
+    .ready_out_l(frame_ready),
+    .valid_out_r(serial_frame_valid),
+    .ready_in_r(serial_frame_ready),
+    .data_out_r(serial_frame)
+}
 
 ifft ifft_inst 
 (
