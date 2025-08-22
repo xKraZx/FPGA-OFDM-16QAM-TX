@@ -21,7 +21,10 @@ module ofdm_module
     logic        frame_valid, frame_ready;
 
     logic [31:0] serial_frame;
-    logic        serial_frame_valid, serial_frame_ready;
+    logic        serial_frame_valid, serial_frame_ready, serial_frame_last;
+
+    logic [31:0] composite_samples;
+    logic        composite_samples_valid, composite_samples_ready, composite_samples_last;
 
     logic [15:0] time_re [0:63];
     logic [15:0] time_im [0:63];
@@ -54,7 +57,7 @@ ifft_frame_builder fb_inst
 );
 
 parallel2serial p2s_inst
-{
+(
     .clk(clk),
     .rst(rst),
     .data_in_l(frame),
@@ -62,20 +65,22 @@ parallel2serial p2s_inst
     .ready_out_l(frame_ready),
     .valid_out_r(serial_frame_valid),
     .ready_in_r(serial_frame_ready),
-    .data_out_r(serial_frame)
-}
+    .data_out_r(serial_frame),
+    .last_out_r(serial_frame_last)
+);
 
-ifft ifft_inst 
+ifft_wrapper ifft_inst 
 (
     .clk(clk),
     .rst(rst),
-    .freq_data_re(frame_re),
-    .freq_data_im(frame_im),
-    .frame_ready(frame_ready),
-    .time_data_re(time_re),
-    .time_data_im(time_im),
-    .ifft_valid(ifft_valid),
-    .frame_received(frame_received)
+    .frame_data_in_l(serial_frame),
+    .frame_ready_out_l(serial_frame_ready),
+    .frame_valid_in_l(serial_frame_valid),
+    .frame_last_in_l(serial_frame_last),
+    .ifft_data_out_r(composite_samples),
+    .ifft_valid_out_r(composite_samples_valid),
+    .ifft_ready_in_r(composite_samples_ready),
+    .ifft_last_out_r(composite_samples_last)
 );
 
 cyclic_prefix_adder cp_inst 
