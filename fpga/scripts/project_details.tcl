@@ -63,5 +63,20 @@ set vhdl_files {
 }
 
 set ip_list {
-
+	{
+		name axis_data_fifo
+		vendor xilinx.com
+		library ip
+		version 2.0
+		module_name async_fifo
+		params {
+			CONFIG.Component_Name async_fifo
+			CONFIG.FIFO_DEPTH 64
+			CONFIG.FIFO_MODE 2
+			CONFIG.HAS_TLAST 1
+			CONFIG.HAS_WR_DATA_COUNT 0
+			CONFIG.IS_ACLK_ASYNC 1
+			CONFIG.TDATA_NUM_BYTES 4
+		}
+	}
 }
