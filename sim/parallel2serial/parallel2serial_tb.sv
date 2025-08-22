@@ -86,7 +86,7 @@ module parallel2serial_tb;
     end else begin
       if (valid_out_r && ready_in_r) begin
         if (data_out_r !== data_in_l[expect_idx]) begin
-          $error("Mismatch @beat %0d: got=0x%08x exp=0x%08x",
+          $error("Nieprawidłowość w bajcie %0d: otrzymano: 0x%08x oczekiwano: 0x%08x",
                   expect_idx, data_out_r, data_in_l[expect_idx]);
         end
         expect_idx <= expect_idx + 1;
