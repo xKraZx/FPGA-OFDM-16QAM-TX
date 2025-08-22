@@ -17,8 +17,7 @@ module ofdm_module
     logic signed [15:0] qam_im [0:47];
     logic        symbols_valid, symbols_ready;
 
-    logic [15:0] frame_re [0:63];
-    logic [15:0] frame_im [0:63];
+    logic [31:0] frame [0:63];
     logic        frame_valid, frame_ready;
 
     logic [31:0] serial_frame;
@@ -41,18 +40,17 @@ qam_mapper qam_inst
     .symbols_ready_in_r(symbols_ready)
 );
 
-frame_builder fb_inst 
+ifft_frame_builder fb_inst 
 (
     .clk(clk),
     .rst(rst),
-    .qam_re(qam_re),
-    .qam_im(qam_im),
-    .symbols_ready(symbols_valid),
-    .symbols_received(symbols_ready),
-    .frame_re(frame_re),
-    .frame_im(frame_im),
-    .frame_ready(frame_valid),
-    .frame_received(frame_ready)
+    .qam_re_in_l(qam_re),
+    .qam_im_in_l(qam_im),
+    .symbols_valid_in_l(symbols_valid),
+    .symbols_ready_out_l(symbols_ready),
+    .frame_out_r(frame),
+    .frame_valid_out_r(frame_valid),
+    .frame_ready_in_r(frame_ready)
 );
 
 parallel2serial p2s_inst
