@@ -1,0 +1,5 @@
+
+sv work ../../rtl/ofdm_module/ifft_frame_builder.sv \
+        ifft_frame_builder_tb.sv
+
+verilog work ../common/glbl.v

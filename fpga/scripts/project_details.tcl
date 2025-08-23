@@ -64,6 +64,26 @@ set vhdl_files {
 
 set ip_list {
 	{
+		name xfft
+		vendor xilinx.com
+		library ip
+		version 9.1
+		module_name ifft
+		params {
+			CONFIG.Component_Name ifft
+			CONFIG.aresetn true
+			CONFIG.channels 1
+			CONFIG.cyclic_prefix_insertion true
+			CONFIG.data_format fixed_point
+			CONFIG.implementation_options automatically_select
+			CONFIG.number_of_stages_using_block_ram_for_data_and_phase_factors 0
+			CONFIG.output_ordering natural_order
+			CONFIG.target_clock_frequency 100
+			CONFIG.target_data_throughput 100
+			CONFIG.transform_length 64
+		}
+	}
+	{
 		name axis_data_fifo
 		vendor xilinx.com
 		library ip
@@ -78,5 +98,5 @@ set ip_list {
 			CONFIG.IS_ACLK_ASYNC 1
 			CONFIG.TDATA_NUM_BYTES 4
 		}
-	}
+    }
 }
