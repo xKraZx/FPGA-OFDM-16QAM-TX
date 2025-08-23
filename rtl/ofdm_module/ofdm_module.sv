@@ -9,9 +9,9 @@ module ofdm_module
     input  logic         module_data_valid_in,
     output logic         module_data_ready_out,
 
-    output logic [7:0]   ofdm_out,
-    output logic         ofdm_valid,
-    input  logic         ofdm_accepted
+    output logic [15:0]  module_re_out,
+    output logic [15:0]  module_im_out,
+    output logic         debug_line_tlast_sig
 );
     
     logic rstn;
@@ -31,10 +31,6 @@ module ofdm_module
 
     logic [31:0] async_fifo_data;
     logic        async_fifo_valid, async_fifo_ready, async_fifo_last;
-
-    logic [15:0] time_re [0:63];
-    logic [15:0] time_im [0:63];
-    logic        ifft_valid;
 
     assign rstn = !rst;
 
@@ -106,16 +102,17 @@ async_fifo a_fifo_inst
     .m_axis_tlast   (async_fifo_last)
 );
 
-cyclic_prefix_adder cp_inst 
+splitter splitter_inst
 (
-    .clk(clk),
+    .clk(clk_20Mhz),
     .rst(rst),
-    .time_data_re(time_re),
-    .time_data_im(time_im),
-    .ifft_valid(ifft_valid),
-    .ofdm_out(ofdm_out),
-    .ofdm_valid(ofdm_valid),
-    .ofdm_accepted(ofdm_accepted)
+    .s_axis_tdata(async_fifo_data),
+    .s_axis_tvalid(async_fifo_valid),
+    .s_axis_tready(async_fifo_ready),
+    .s_axis_tlast(async_fifo_last),
+    .data_re(module_re_out),
+    .data_im(module_im_out),
+    .axis_tlast_debug(debug_line_tlast_sig)
 );
     
 endmodule

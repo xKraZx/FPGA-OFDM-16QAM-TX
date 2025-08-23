@@ -1,0 +1,4 @@
+sv work ../../rtl/ofdm_module/splitter.sv \
+        splitter_tb.sv
+
+verilog work ../common/glbl.v
