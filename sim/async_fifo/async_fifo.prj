@@ -1,0 +1,4 @@
+sv work async_fifo_tb.sv
+
+verilog work ../common/glbl.v \
+        ../../ip/async_fifo/async_fifo_sim_netlist.v
