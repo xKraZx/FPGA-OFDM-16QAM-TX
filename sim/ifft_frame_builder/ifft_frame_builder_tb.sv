@@ -1,0 +1,180 @@
+`timescale 1ns / 1ps
+
+module ifft_frame_builder_tb;
+
+  localparam CLK_PERIOD = 10;
+  localparam int N_SYMS       = 48;     
+  localparam int N_POINTS     = 64;
+  localparam int NUM_FRAMES   = 10;
+  localparam int TIMEOUT_CYC  = 1000;
+
+  logic clk;
+  logic rst;
+
+  logic signed [15:0] qam_re_in_l [0:N_SYMS-1];
+  logic signed [15:0] qam_im_in_l [0:N_SYMS-1];
+
+  logic symbols_valid_in_l;
+  logic symbols_ready_out_l;
+
+  logic [31:0] frame_out_r [0:N_POINTS-1];
+  logic        frame_valid_out_r;
+  logic        frame_ready_in_r;
+
+  initial clk = 1'b0;
+  always #(CLK_PERIOD/2) clk = ~clk;
+
+  ifft_frame_builder dut (
+    .clk                 (clk),
+    .rst                 (rst),
+    .qam_re_in_l         (qam_re_in_l),
+    .qam_im_in_l         (qam_im_in_l),
+    .symbols_valid_in_l  (symbols_valid_in_l),
+    .symbols_ready_out_l (symbols_ready_out_l),
+    .frame_out_r         (frame_out_r),
+    .frame_valid_out_r   (frame_valid_out_r),
+    .frame_ready_in_r    (frame_ready_in_r)
+  );
+
+  localparam int N_GUARDS = 12;
+  localparam int GUARD_NULL_IDX [0:N_GUARDS-1] = '{
+     32, 33, 34, 35, 36, 37,   0, 27, 28, 29, 30, 31
+  };
+
+  localparam int N_PILOTS = 4;
+  localparam int PILOT_IDX [0:N_PILOTS-1] = '{
+     43, 57, 7, 21
+  };
+
+  localparam int DATA_IDX [0:47] = '{
+    38, 39, 40, 41, 42,           // -26 … -22
+    44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56,  // -20 … -8
+    58, 59, 60, 61, 62, 63,        // -6 … -1
+    1,  2,  3,  4,  5,  6,      // +1 … +6
+    8,  9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20,  // +8 … +20
+    22, 23, 24, 25, 26           // +22 … +26
+};
+
+  property p_symbols_to_frame;
+    @(posedge clk) disable iff (rst)
+      (symbols_valid_in_l && symbols_ready_out_l) |=> ##[1:TIMEOUT_CYC] frame_valid_out_r;
+  endproperty
+  assert property (p_symbols_to_frame)
+    else $fatal(1, "[ASSERT] Brak frame_valid_out_r po valid/ready wejścia (timeout %0d cykli)", TIMEOUT_CYC);
+
+  generate
+    genvar gi;
+    for (gi = 0; gi < N_GUARDS; gi++) begin : GUARD_ASSERTS
+      property guard_zero_p;
+        @(posedge clk) disable iff (rst)
+          frame_valid_out_r |-> (frame_out_r[GUARD_NULL_IDX[gi]] == 32'd0);
+      endproperty
+      assert property (guard_zero_p)
+        else $error("ASSERT: Guard index %0d ≠ 0! Odczytano 0x%08x",
+                    GUARD_NULL_IDX[gi], frame_out_r[GUARD_NULL_IDX[gi]]);
+    end
+  endgenerate
+
+  generate
+    genvar pi;
+    for (pi = 0; pi < N_PILOTS; pi++) begin : PILOT_ASSERTS
+      property pilot_nonzero_p;
+        @(posedge clk) disable iff (rst)
+          frame_valid_out_r |-> (frame_out_r[PILOT_IDX[pi]] !== 32'd0);
+      endproperty
+      assert property (pilot_nonzero_p)
+        else $warning("ASSERT: Pilot index %0d ma zero (0x%08x)",
+                       PILOT_IDX[pi], frame_out_r[PILOT_IDX[pi]]);
+    end
+  endgenerate
+
+  int error_i = 0;
+
+  generate
+    genvar di;
+    for (di = 0; di < 48; di++) begin : DATA_ASSERTS
+      property data_map_p;
+        @(posedge clk) disable iff (rst)
+          frame_valid_out_r |-> 
+            (frame_out_r[DATA_IDX[di]] == { qam_re_in_l[di][15:0], qam_im_in_l[di][15:0] });
+      endproperty
+      assert property (data_map_p)
+        else begin
+          error_i = error_i +1;
+          $error("ASSERT: DATA idx=%0d (frame[%0d]) nie pasuje! Odczytano=0x%08x, oczekiwano={0x%04x,0x%04x}",
+                    di, DATA_IDX[di], frame_out_r[DATA_IDX[di]],
+                    qam_re_in_l[di], qam_im_in_l[di]);
+        end
+    end
+  endgenerate
+
+  task automatic send_random_frame_and_check(
+    input  int frame_no
+  );
+
+    int i;
+    int k;
+    int idx;
+    int t;
+    bit guards_ok;
+
+    begin
+      $display("Frame: %d", frame_no);
+      for (i = 0; i < N_SYMS; i++) begin
+        qam_re_in_l[i] = $urandom;
+        qam_im_in_l[i] = $urandom;
+      end
+
+      symbols_valid_in_l = 1'b1;
+      @(posedge clk);
+      t=0;
+      while (symbols_ready_out_l) begin
+        @(posedge clk);
+        t = t+1;
+        if (t > TIMEOUT_CYC) begin
+          $fatal(1, "[TIMEOUT] Brak symbols_ready_out_l przez %0d cykli", TIMEOUT_CYC);
+        end
+      end
+      @(posedge clk);  
+      symbols_valid_in_l = 1'b0;
+
+      t = 0;
+      while (!frame_valid_out_r) begin
+        @(posedge clk);
+        t = t + 1;
+        if (t > TIMEOUT_CYC) begin
+          $fatal(1, "[TIMEOUT] Brak frame_valid_out_r przez %0d cykli po valid/ready wejścia", TIMEOUT_CYC);
+        end
+      end
+
+      if (!frame_valid_out_r)
+        $fatal(1, "[ASSERT] frame_ready_in_r nie może być 1 gdy frame_valid_out_r=0");
+
+      frame_ready_in_r = 1'b1;
+      @(posedge clk);
+      frame_ready_in_r = 1'b0;
+    end
+  endtask
+  
+  initial begin
+
+    int f;
+
+    $display("Start: ifft_frame_builder_tb");
+
+    rst = 1'b1;
+    symbols_valid_in_l = 1'b0;
+    frame_ready_in_r   = 1'b0;
+
+    repeat (10) @(posedge clk);
+    rst = 1'b0;
+
+    for (f = 0; f < NUM_FRAMES; f = f + 1) begin
+      send_random_frame_and_check(f);
+    end
+    $display("Liczba wszystkich bledow: %d", error_i);
+    $display("Koniec: ifft_frame_builder_tb");
+    $finish;
+  end
+
+endmodule
