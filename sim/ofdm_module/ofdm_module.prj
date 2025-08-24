@@ -1,0 +1,13 @@
+
+sv work ../../rtl/ofdm_module/qam.sv \
+        ../../rtl/ofdm_module/qam_mapper.sv \
+        ../../rtl/ofdm_module/ifft_frame_builder.sv \
+        ../../rtl/ofdm_module/parallel2serial.sv \
+        ../../rtl/ofdm_module/ifft_wrapper.sv \
+        ../../rtl/ofdm_module/splitter.sv \
+        ../../rtl/ofdm_module/ofdm_module.sv \
+        ofdm_module_tb.sv
+
+verilog work ../common/glbl.v \
+            ../../ip/async_fifo/async_fifo_sim_netlist.v \
+            ../../ip/ifft/ifft_sim_netlist.v
