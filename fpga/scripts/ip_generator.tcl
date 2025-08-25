@@ -15,7 +15,7 @@ proc setup_all_ips {} {
             puts "Creating IP: $module_name"
             file mkdir $ip_dir
 
-            create_project -in_memory
+            create_project -in_memory -part xc7a35tcpg236-1
 
             create_ip \
                 -name        [dict get $ip name] \

@@ -31,21 +31,22 @@ set xdc_files {
 
 # Specify SystemVerilog design files location   -- EDIT
 set sv_files {
-    ../rtl/ofdm_module/cyclic_prefix_adder.sv
     ../rtl/data_receiver_module/data_receiver_module.sv
-    ../rtl/ofdm_module/frame_builder.sv
-    ../rtl/ofdm_module/fsm_controler.sv
-    ../rtl/ofdm_module/ifft.sv
-    ../rtl/ofdm_module/ofdm_module.sv
-    ../rtl/ofdm_module/qam_mapper.sv
-    ../rtl/ofdm_module/qam.sv
+	../rtl/data_receiver_module/shift_buffer.sv
     ../rtl/data_receiver_module/uart_handler.sv
-    ../rtl/ofdm_module/16_qam.sv
+    ../rtl/ofdm_module/ofdm_module.sv
+    ../rtl/ofdm_module/qam.sv
+    ../rtl/ofdm_module/qam_mapper.sv
+    ../rtl/ofdm_module/ifft_frame_builder.sv
+	../rtl/ofdm_module/parallel2serial.sv
+    ../rtl/ofdm_module/ifft_wrapper.sv
+	../rtl/ofdm_module/splitter.sv
     rtl/top_fpga_basys3.sv
 }
 
 # Specify Verilog design files location         -- EDIT
 set verilog_files {
+	../rtl/data_receiver_module/uart.v
     ../rtl/data_receiver_module/uart_rx.v
     ../rtl/data_receiver_module/uart_tx.v
     ../rtl/data_receiver_module/mod_m_counter.v
@@ -53,14 +54,14 @@ set verilog_files {
  }
 
 # Specify VHDL design files location            -- EDIT
-set vhdl_files {
-
-}
+#set vhdl_files {
+#
+#}
 
 # Specify files for a memory initialization     -- EDIT
- set mem_files {
-
-}
+#set mem_files {
+#
+#}
 
 set ip_list {
 	{
