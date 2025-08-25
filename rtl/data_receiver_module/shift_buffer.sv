@@ -65,7 +65,7 @@ module shift_buffer (
 
             FRAME_READY: begin
                 frame_valid_nxt = 1;
-                if (frame_ready_in_r) begin
+                if (frame_ready_in_r && frame_valid_out_r) begin
                     shift_reg = '{default:0};
                     count_nxt = 0;
                     buffer_ready_nxt = 0;
