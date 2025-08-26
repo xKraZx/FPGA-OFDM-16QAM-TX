@@ -22,7 +22,7 @@ logic       buffer_ready;
 
 
 // UART Handler instancja
-uart_handler #(
+uart_rx_handler #(
     .BAUD_RATE(BAUD_RATE),
     .CLK_FREQ(CLK_FREQ)
 )

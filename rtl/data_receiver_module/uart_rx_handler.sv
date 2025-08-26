@@ -1,4 +1,4 @@
-module uart_handler
+module uart_rx_handler
 #(
     parameter CLK_FREQ   = 100_000_000,
     parameter BAUD_RATE  = 115200
@@ -88,22 +88,18 @@ module uart_handler
     end
 
     // UART instance (RX only)
-    uart #(
+    uart_rx_wrapper #(
         .DBIT(8),
         .SB_TICK(16),
         .DVSR(DVSR),
         .DVSR_BIT(6),
         .FIFO_W(5)
-    ) u_uart (
+    ) u_uart_rx (
         .clk(clk),
         .reset(rst),
         .rx(rx),
-        .tx(),              // nieużywane
         .rd_uart(rd_uart),
-        .wr_uart(1'b0),     // transmisja wyłączona
         .r_data(uart_received_data),
-        .w_data(8'd0),
-        .tx_full(),         // nieużywane
         .rx_empty(rx_empty)
     );
 

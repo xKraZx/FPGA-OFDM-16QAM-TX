@@ -1,7 +1,7 @@
 
 sv work     ../../rtl/data_receiver_module/data_receiver_module.sv \
             ../../rtl/data_receiver_module/shift_buffer.sv \
-            ../../rtl/data_receiver_module/uart_handler.sv \
+            ../../rtl/data_receiver_module/uart_rx_handler.sv \
             ../../rtl/ofdm_module/ofdm_module.sv \
             ../../rtl/ofdm_module/qam.sv \
             ../../rtl/ofdm_module/qam_mapper.sv \
@@ -13,7 +13,7 @@ sv work     ../../rtl/data_receiver_module/data_receiver_module.sv \
             top_fpga_basys3_tb.sv
 
 verilog work  ../common/glbl.v \
-            ../../rtl/data_receiver_module/uart.v \
+            ../../rtl/data_receiver_module/uart_rx_wrapper.v \
             ../../rtl/data_receiver_module/uart_rx.v \
             ../../rtl/data_receiver_module/uart_tx.v \
             ../../rtl/data_receiver_module/mod_m_counter.v \

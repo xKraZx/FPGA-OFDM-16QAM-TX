@@ -33,7 +33,7 @@ set xdc_files {
 set sv_files {
     ../rtl/data_receiver_module/data_receiver_module.sv
 	../rtl/data_receiver_module/shift_buffer.sv
-    ../rtl/data_receiver_module/uart_handler.sv
+    ../rtl/data_receiver_module/uart_rx_handler.sv
     ../rtl/ofdm_module/ofdm_module.sv
     ../rtl/ofdm_module/qam.sv
     ../rtl/ofdm_module/qam_mapper.sv
@@ -46,7 +46,7 @@ set sv_files {
 
 # Specify Verilog design files location         -- EDIT
 set verilog_files {
-	../rtl/data_receiver_module/uart.v
+	../rtl/data_receiver_module/uart_rx_wrapper.v
     ../rtl/data_receiver_module/uart_rx.v
     ../rtl/data_receiver_module/uart_tx.v
     ../rtl/data_receiver_module/mod_m_counter.v
