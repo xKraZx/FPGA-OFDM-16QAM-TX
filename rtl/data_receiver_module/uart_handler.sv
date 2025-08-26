@@ -15,8 +15,8 @@ module uart_handler
     timeunit 1ns;
     timeprecision 1ps;
     
-    parameter OVERSAMPLING = 16;
-    parameter DVSR = CLK_FREQ / (BAUD_RATE * OVERSAMPLING);  
+    localparam OVERSAMPLING = 16;
+    localparam DVSR = CLK_FREQ / (BAUD_RATE * OVERSAMPLING);  
 
     // FSM states
     enum bit [1:0] {

@@ -31,13 +31,13 @@ module ifft_frame_builder
             32, 33, 34, 35, 36, 37, 0, 27, 28, 29, 30, 31
     };
 
-
-    // wewnętrzne bufory
-    logic signed [15:0] internal_re [0:63];
-    logic signed [15:0] internal_im [0:63];
+    localparam logic [15:0] pilots_im = 16'b0;
 
     logic signed [15:0] pilots_re [3:0];
-    logic signed [15:0] pilots_im [3:0];
+
+    logic frame_valid_nxt, symbols_ready_nxt;
+
+    logic [31:0] frame_nxt [0:63];
 
     // --- PN generator do pilotów (7-bit LFSR) ---
     logic [6:0] lfsr;
@@ -45,78 +45,73 @@ module ifft_frame_builder
     always_ff @(posedge clk) begin
         if (rst) begin
             pilots_re <= '{default:0};
-            pilots_im <= '{default:0};
             lfsr <= 7'b1111111;
         end else begin
-            if (symbols_valid_in_l && symbols_ready_out_l) begin
-                lfsr <= {lfsr[5:0], lfsr[6] ^ lfsr[5]};
-                pilots_re[0] <= lfsr[0] ? 16'sd1 : -16'sd1;
-                pilots_re[1] <= lfsr[1] ? 16'sd1 : -16'sd1;
-                pilots_re[2] <= lfsr[2] ? 16'sd1 : -16'sd1;
-                pilots_re[3] <= lfsr[3] ? 16'sd1 : -16'sd1;
-            end
+            lfsr <= {lfsr[5:0], lfsr[6] ^ lfsr[5]};
+            pilots_re[0] <= lfsr[0] ? 16'sd1 : -16'sd1;
+            pilots_re[1] <= lfsr[1] ? 16'sd1 : -16'sd1;
+            pilots_re[2] <= lfsr[2] ? 16'sd1 : -16'sd1;
+            pilots_re[3] <= lfsr[3] ? 16'sd1 : -16'sd1;
         end
     end
 
     // FSM
     typedef enum logic [1:0] {IDLE, BUSY} state_t;
-    state_t state;
+    state_t state, state_nxt;
 
-    integer IDX_ctr1, IDX_ctr2, IDX_ctr3;
-
-    always_comb begin
-        case(state)
-            IDLE: begin
-                symbols_ready_out_l = 1'b1;
-                frame_valid_out_r = 1'b0;
-            end
-            BUSY: begin
-                symbols_ready_out_l = 1'b0;
-                frame_valid_out_r = 1'b1;
-                // przygotowanie 32-bitowych słów
-                for (IDX_ctr1 = 0; IDX_ctr1 < 64; IDX_ctr1=IDX_ctr1+1) begin
-                    frame_out_r[IDX_ctr1] = {internal_re[IDX_ctr1], internal_im[IDX_ctr1]};
-                end
-                // wstawienie pilotów
-                frame_out_r[PILOT_IDX[0]] = {pilots_re[0], pilots_im[0]};
-                frame_out_r[PILOT_IDX[1]] = {pilots_re[1], pilots_im[1]};
-                frame_out_r[PILOT_IDX[2]] = {pilots_re[2], pilots_im[2]};
-                frame_out_r[PILOT_IDX[3]] = {pilots_re[3], pilots_im[3]};
-            end
-        endcase
-    end
+    integer IDX_ctr, i;
 
     always_ff @(posedge clk) begin
         if (rst) begin
             state     <= IDLE;
+            frame_valid_out_r <= 0;
+            symbols_ready_out_l <= 0;
+            for (i = 0; i < 12; i=i+1) begin
+                frame_out_r[GUARD_NULL_IDX[i]] <= 0;
+            end
+            //frame_out_r <= '{default:0};
+        end else begin
+            state <= state_nxt;
+            frame_valid_out_r <= frame_valid_nxt;
+            symbols_ready_out_l <= symbols_ready_nxt;
+            frame_out_r <= frame_nxt;
+        end
+    end
 
-            for (IDX_ctr2 = 0; IDX_ctr2 < 12; IDX_ctr2=IDX_ctr2+1) begin
-                internal_re[GUARD_NULL_IDX[IDX_ctr2]] <= 0;
-                internal_im[GUARD_NULL_IDX[IDX_ctr2]] <= 0;
+    always_comb begin
+        frame_valid_nxt = 1'b0;
+        symbols_ready_nxt = 1'b0;
+        frame_nxt = frame_out_r;
+        state_nxt = state;
+
+        case(state)
+            IDLE: begin
+                symbols_ready_nxt = 1'b1;
+                if (symbols_valid_in_l && symbols_ready_out_l) begin
+
+                    for (IDX_ctr = 0; IDX_ctr < 48; IDX_ctr=IDX_ctr+1) begin
+                        frame_nxt[DATA_IDX[IDX_ctr]] = {qam_re_in_l[IDX_ctr], qam_im_in_l[IDX_ctr]};
+                    end
+
+                    frame_nxt[PILOT_IDX[0]] = {pilots_re[0], pilots_im};
+                    frame_nxt[PILOT_IDX[1]] = {pilots_re[1], pilots_im};
+                    frame_nxt[PILOT_IDX[2]] = {pilots_re[2], pilots_im};
+                    frame_nxt[PILOT_IDX[3]] = {pilots_re[3], pilots_im};
+
+                    symbols_ready_nxt = 1'b0;
+                    state_nxt = BUSY;
+                end
             end
 
-        end else begin
-            case(state)
-                IDLE: begin
-                    if (symbols_valid_in_l && symbols_ready_out_l) begin
-
-                        // wstawienie danych z mappera
-                        for (IDX_ctr3 = 0; IDX_ctr3 < 48; IDX_ctr3=IDX_ctr3+1) begin
-                            internal_re[DATA_IDX[IDX_ctr3]] <= qam_re_in_l[IDX_ctr3];
-                            internal_im[DATA_IDX[IDX_ctr3]] <= qam_im_in_l[IDX_ctr3];
-                        end
-
-                        state <= BUSY;
-                    end
+            BUSY: begin
+                frame_valid_nxt = 1'b1;
+                if (frame_ready_in_r && frame_valid_out_r) begin
+                    state_nxt = IDLE;
+                    frame_valid_nxt = 1'b0;
+                    frame_nxt = '{default:0};
                 end
-
-                BUSY: begin
-                    if (frame_ready_in_r && frame_valid_out_r) begin
-                        state <= IDLE;
-                    end
-                end
-            endcase
-        end
+            end
+        endcase
     end
 
 endmodule

@@ -39,7 +39,7 @@ data_receiver_module
 ) 
 data_receiver_u
 (
-    .clk(clk),
+    .clk(clk_100Mhz),
     .rst(rst),
     .rx(uart_rx),
     .module_data_out(data),
