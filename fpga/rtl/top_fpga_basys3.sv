@@ -16,13 +16,24 @@ module top_fpga_basys3
     logic             data_valid, data_ready;
     logic [15:0]      re_data, im_data;
 
-    logic rst, uart_rx, locked;
+    logic rst_n, uart_rx, locked;
     logic clk_100Mhz, clk_20Mhz;
 
-    assign rst = btnC || ~locked;
+    assign rst_n = btnC || ~locked;
     assign uart_rx = RsRx;
     assign {JA, JXADC} = re_data;
     assign {JB, JC} = im_data;
+
+    reg [1:0] rst_sync;
+    always @(posedge clk_20Mhz or negedge rst_n) begin
+        if (!rst_n)
+            rst_sync <= 2'b11;   // wymuszamy reset przez 2 takty
+        else
+            rst_sync <= {rst_sync[0], 1'b0};
+    end
+    
+    wire local_reset = rst_sync[1];
+    
 
 clk_gen clk_gen_u
 (
@@ -39,8 +50,8 @@ data_receiver_module
 ) 
 data_receiver_u
 (
-    .clk(clk),
-    .rst(rst),
+    .clk(clk_100Mhz),
+    .rst(local_reset),
     .rx(uart_rx),
     .module_data_out(data),
     .module_data_ready_in(data_ready),
@@ -51,7 +62,7 @@ ofdm_module ofdm_u
 (
     .clk_100Mhz(clk_100Mhz),
     .clk_20Mhz(clk_20Mhz),
-    .rst(rst),
+    .rst(local_reset),
     .module_data_in(data),
     .module_data_valid_in(data_valid),
     .module_data_ready_out(data_ready),
