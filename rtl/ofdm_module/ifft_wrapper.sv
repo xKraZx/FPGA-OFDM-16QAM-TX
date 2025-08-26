@@ -37,9 +37,9 @@ module ifft_wrapper
     logic [1:0] shreg;
     
     always_comb begin
-        ifft_valid_out_r = 1'b0;
 
         s_axis_config_tvalid = 1'b0;
+        s_axis_config_tdata = 0;
         
         s_axis_data_tvalid = 1'b0;
         s_axis_data_tdata = 32'b0;
@@ -47,6 +47,12 @@ module ifft_wrapper
 
         m_axis_data_tready = 1'b0;
         rst_2cycles = 1'b1;
+
+        frame_ready_out_l = 1'b0;
+
+        ifft_valid_out_r = 1'b0;
+        ifft_data_out_r = 0;
+        ifft_last_out_r = 1'b0;
 
         case (state)
             RST:

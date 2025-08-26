@@ -28,6 +28,7 @@ module parallel2serial #(
             ready_out_l  = 1'b1;
             valid_out_r = 1'b0;
             last_out_r = 1'b1;
+            data_out_r = 0;
         end else begin
             ready_out_l = 1'b0;
             valid_out_r = 1'b1;
@@ -36,7 +37,7 @@ module parallel2serial #(
         end
     end
 
-    always_ff @(posedge clk or posedge rst) begin
+    always_ff @(posedge clk) begin
         if (rst) begin
             sending   <= 1'b0;
             idx       <= 0;
