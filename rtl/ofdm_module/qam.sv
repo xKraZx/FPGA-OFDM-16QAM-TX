@@ -1,7 +1,9 @@
-module qam (
+module qam #(
+    parameter RES = 16
+)(
     input  wire [3:0] bits_in,
-    output logic  signed [15:0] i_out,
-    output logic  signed [15:0] q_out
+    output logic  signed [RES-1:0] i_out,
+    output logic  signed [RES-1:0] q_out
 );
 
     always_comb begin
