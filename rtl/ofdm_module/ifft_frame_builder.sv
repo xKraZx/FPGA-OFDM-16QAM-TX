@@ -1,15 +1,16 @@
 
-module ifft_frame_builder 
-(
+module ifft_frame_builder #(
+    RES = 16
+)(
     input  logic        clk,
     input  logic        rst,
 
-    input  logic signed [15:0] qam_re_in_l [0:47],   
-    input  logic signed [15:0] qam_im_in_l [0:47],
+    input  logic signed [RES-1:0] qam_re_in_l [0:47],   
+    input  logic signed [RES-1:0] qam_im_in_l [0:47],
     input  logic        symbols_valid_in_l,
     output logic        symbols_ready_out_l,
 
-    output logic [31:0] frame_out_r [0:63],
+    output logic [(RES * 2)-1:0] frame_out_r [0:63],
     output logic        frame_valid_out_r, 
     input  logic        frame_ready_in_r 
 );
@@ -31,13 +32,13 @@ module ifft_frame_builder
             32, 33, 34, 35, 36, 37, 0, 27, 28, 29, 30, 31
     };
 
-    localparam logic [15:0] pilots_im = 16'b0;
+    localparam logic [RES-1:0] pilots_im = 16'b0;
 
-    logic signed [15:0] pilots_re [3:0];
+    logic signed [RES-1:0] pilots_re [3:0];
 
     logic frame_valid_nxt, symbols_ready_nxt;
 
-    logic [31:0] frame_nxt [0:63];
+    logic [(RES * 2)-1:0] frame_nxt [0:63];
 
     // --- PN generator do pilotów (7-bit LFSR) ---
     logic [6:0] lfsr;

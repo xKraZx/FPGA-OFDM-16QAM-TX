@@ -1,24 +1,27 @@
 
-module ifft_wrapper
-(
+module ifft_wrapper #(
+    parameter RES = 16
+)(
     input  logic        clk,
     input  logic        rst,
 
-    input  logic [31:0] frame_data_in_l,
+    input  logic [(2*RES)-1:0] frame_data_in_l,
     output logic        frame_ready_out_l,
     input  logic        frame_valid_in_l,
     input logic         frame_last_in_l,
 
-    output logic [31:0] ifft_data_out_r,
+    output logic [(2*RES)-1:0] ifft_data_out_r,
     output logic        ifft_valid_out_r,
     input  logic        ifft_ready_in_r,
     output logic        ifft_last_out_r
 );
 
+    localparam W = RES * 2;
+
     localparam logic [5:0] CP_LEN = 6'd16;
 
     localparam logic FWD_INV = 1'b0;
-    localparam logic [5:0] SCALE_SCH = 6'b101010;
+    localparam logic [5:0] SCALE_SCH = 6'b010101;
 
 
     typedef enum logic [1:0] {STARTUP, ALLOW_TRANSACTION, RST} state_t;
@@ -28,10 +31,10 @@ module ifft_wrapper
     logic [15:0] s_axis_config_tdata;
 
     logic s_axis_data_tvalid, s_axis_data_tready, s_axis_data_tlast;
-    logic [31:0] s_axis_data_tdata;
+    logic [W-1:0] s_axis_data_tdata;
 
     logic m_axis_data_tvalid, m_axis_data_tready, m_axis_data_tlast;
-    logic [31:0] m_axis_data_tdata;
+    logic [W-1:0] m_axis_data_tdata;
 
     logic rst_2cycles;
     logic [1:0] shreg;
