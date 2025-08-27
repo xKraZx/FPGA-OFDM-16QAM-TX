@@ -41,6 +41,7 @@ set sv_files {
 	../rtl/ofdm_module/parallel2serial.sv
     ../rtl/ofdm_module/ifft_wrapper.sv
 	../rtl/ofdm_module/splitter.sv
+	../rtl/dac_scaler.sv
     rtl/top_fpga_basys3.sv
 }
 

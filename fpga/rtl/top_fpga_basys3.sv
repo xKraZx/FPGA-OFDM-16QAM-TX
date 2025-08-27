@@ -15,14 +15,15 @@ module top_fpga_basys3
     logic [23:0][7:0] data;
     logic             data_valid, data_ready;
     logic [15:0]      re_data, im_data;
+    logic [7:0]       dac_re_data, dac_im_data;
 
     logic rst, uart_rx, locked;
     logic clk_100Mhz, clk_20Mhz;
 
     assign rst = btnC || ~locked;
     assign uart_rx = RsRx;
-    assign {JA, JXADC} = re_data;
-    assign {JB, JC} = im_data;
+    assign {JB} = dac_re_data;
+    assign {JC} = dac_im_data;
 
 clk_gen clk_gen_u
 (
@@ -57,6 +58,14 @@ ofdm_module ofdm_u
     .module_data_ready_out(data_ready),
     .module_re_out(re_data),
     .module_im_out(im_data)
+);
+
+dac_scaler scaler_inst
+(
+    .re_data_in(re_data),
+    .im_data_in(im_data),
+    .dac_re_data_out(dac_re_data),
+    .dac_im_data_out(dac_im_data)
 );
 
 endmodule
