@@ -7,15 +7,14 @@ module splitter #(
     input  logic         s_axis_tvalid,
     output logic         s_axis_tready,
     input  logic [(RES * 2)-1:0]  s_axis_tdata,
-    input  logic         s_axis_tlast,
 
     output logic [RES-1:0] data_re,
     output logic [RES-1:0] data_im,
-    output logic axis_tlast_debug
+    output logic           data_valid
 );
 
 assign s_axis_tready = 1'b1;
-assign axis_tlast_debug = s_axis_tlast;
+assign data_valid = s_axis_tvalid;
 
 always_ff @(posedge clk) begin
     if (!rst) begin
