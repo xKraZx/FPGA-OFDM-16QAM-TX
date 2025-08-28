@@ -12,7 +12,7 @@ module ofdm_module_tb;
 
     logic [15:0]  module_re_out;
     logic [15:0]  module_im_out;
-    logic         debug_line_tlast_sig;
+    logic         sig_trigger;
 
 
     localparam CLK_PERIOD_100 = 10;
@@ -37,7 +37,7 @@ module ofdm_module_tb;
     
         .module_re_out(module_re_out),
         .module_im_out(module_im_out),
-        .debug_line_tlast_sig(debug_line_tlast_sig)
+        .module_data_valid_out(sig_trigger)
     );
 
 
@@ -63,6 +63,9 @@ module ofdm_module_tb;
         #CLK_PERIOD_100;
         module_data_valid_in=0;
 
+        wait(sig_trigger);
+        #(82 * CLK_PERIOD_20);
+        $finish;
     end
 
     // Monitor
