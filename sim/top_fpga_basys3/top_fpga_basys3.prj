@@ -9,6 +9,7 @@ sv work     ../../rtl/data_receiver_module/data_receiver_module.sv \
             ../../rtl/ofdm_module/parallel2serial.sv \
             ../../rtl/ofdm_module/ifft_wrapper.sv \
             ../../rtl/ofdm_module/splitter.sv \
+            ../../rtl/dac_scaler.sv \
             ../../fpga/rtl/top_fpga_basys3.sv \
             top_fpga_basys3_tb.sv
 
