@@ -5,6 +5,7 @@ module top_fpga_basys3
     input  logic        btnC,
 
     input  logic        RsRx,
+    output logic        RsTx,
 
     output logic  [7:0]   JB_8bit_DAC_re,
     output logic  [7:0]   JC_8bit_DAC_im,
@@ -16,11 +17,12 @@ module top_fpga_basys3
     logic [15:0]      re_data, im_data;
     logic [7:0]       dac_re_data, dac_im_data;
 
-    logic rst, uart_rx, locked;
+    logic rst, uart_rx, uart_tx, locked;
     logic clk_100Mhz, clk_20Mhz;
 
     assign rst = btnC || ~locked;
     assign uart_rx = RsRx;
+    assign RsTx = uart_tx;
 
     assign JB_8bit_DAC_re = dac_re_data;
     assign JC_8bit_DAC_im = dac_im_data;
@@ -70,6 +72,15 @@ dac_scaler scaler_inst
     .im_data_in(im_data),
     .dac_re_data_out(dac_re_data),
     .dac_im_data_out(dac_im_data)
+);
+
+loopback_module loopback_inst
+(
+    .clk(clk_20Mhz),
+    .rst(rst),
+    .data({dac_re_data, dac_im_data}),
+    .valid(data_trigger),
+    .tx(uart_tx)
 );
 
 endmodule

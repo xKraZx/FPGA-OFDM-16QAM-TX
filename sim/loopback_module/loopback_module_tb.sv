@@ -13,7 +13,7 @@ module loopback_module_tb;
     localparam BAUD_RATE = 115200;
     localparam integer BIT_PERIOD = 1_000_000_000 / BAUD_RATE;
 
-    loop_back_module #(
+    loopback_module #(
         .CLK_FREQ(CLK_FREQ),
         .BAUD_RATE(BAUD_RATE)
     ) dut (

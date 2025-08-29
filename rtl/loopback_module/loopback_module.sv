@@ -1,8 +1,10 @@
 
-module loop_back_module
+module loopback_module
 #(
     parameter CLK_FREQ   = 20_000_000,
-    parameter BAUD_RATE  = 115200
+    parameter BAUD_RATE  = 115200,
+    parameter NBYTES_IN  = 2,
+    parameter NWORDS     = 80
 )
 (
     input logic clk, rst,
@@ -13,7 +15,7 @@ module loop_back_module
 );
 
     localparam OVERSAMPLING = 16;
-    localparam DVSR = CLK_FREQ / (BAUD_RATE * OVERSAMPLING);
+    localparam DVSR = 11; // CLK_FREQ / (BAUD_RATE * OVERSAMPLING)
 
     logic byte_valid, byte_ready, tx_full;
     logic [7:0] s_byte;
@@ -21,8 +23,8 @@ module loop_back_module
     assign byte_ready = !tx_full;
 
     byte_streamer #(
-        .NBYTES_IN(2),
-        .NWORDS(80)
+        .NBYTES_IN(NBYTES_IN),
+        .NWORDS(NWORDS)
     ) b_streamer_inst (
         .clk(clk),
         .rst(rst),
@@ -35,10 +37,10 @@ module loop_back_module
 
     uart_tx_wrapper #(
         .DBIT(8),
-        .SB_TICK(16),
+        .SB_TICK(OVERSAMPLING),
         .DVSR(DVSR),
         .DVSR_BIT(6),
-        .FIFO_W(7)
+        .FIFO_W(10)
     ) u_uart_tx (
         .clk(clk),
         .reset(rst),

@@ -42,6 +42,8 @@ set sv_files {
     ../rtl/ofdm_module/ifft_wrapper.sv
 	../rtl/ofdm_module/splitter.sv
 	../rtl/dac_scaler.sv
+	../rtl/loopback_module/byte_streamer.sv
+	../rtl/loopback_module/loopback_module.sv
     rtl/top_fpga_basys3.sv
 }
 
@@ -49,6 +51,7 @@ set sv_files {
 set verilog_files {
 	../rtl/data_receiver_module/uart_rx_wrapper.v
     ../rtl/data_receiver_module/uart_rx.v
+	../rtl/loopback_module/uart_tx_wrapper.v
     ../rtl/loopback_module/uart_tx.v
     ../rtl/shared/mod_m_counter.v
     ../rtl/shared/fifo.v
