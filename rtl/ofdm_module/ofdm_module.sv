@@ -11,7 +11,8 @@ module ofdm_module
 
     output logic [15:0]  module_re_out,
     output logic [15:0]  module_im_out,
-    output logic         module_data_valid_out
+    output logic         module_data_valid_out,
+    output logic         ifft_overflow
 );
     
     logic rstn;
@@ -84,7 +85,8 @@ ifft_wrapper ifft_inst
     .ifft_data_out_r(composite_samples),
     .ifft_valid_out_r(composite_samples_valid),
     .ifft_ready_in_r(composite_samples_ready),
-    .ifft_last_out_r(composite_samples_last)
+    .ifft_last_out_r(composite_samples_last),
+    .ifft_overflow(ifft_overflow)
 );
 
 async_fifo a_fifo_inst

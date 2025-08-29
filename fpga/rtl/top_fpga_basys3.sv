@@ -60,7 +60,8 @@ ofdm_module ofdm_u
     .module_data_ready_out(data_ready),
     .module_re_out(re_data),
     .module_im_out(im_data),
-    .module_data_valid_out(data_trigger)
+    .module_data_valid_out(data_trigger),
+    .ifft_overflow()
 );
 
 dac_scaler scaler_inst

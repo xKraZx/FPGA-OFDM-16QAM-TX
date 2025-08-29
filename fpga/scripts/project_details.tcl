@@ -103,6 +103,7 @@ set ip_list {
 		params {
 			CONFIG.Component_Name ifft
 			CONFIG.aresetn true
+			CONFIG.ovflo true
 			CONFIG.channels 1
 			CONFIG.cyclic_prefix_insertion true
 			CONFIG.data_format fixed_point

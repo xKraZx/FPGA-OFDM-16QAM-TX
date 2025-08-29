@@ -54,9 +54,9 @@ module top_fpga_basys3_tb;
 
     initial begin
         send_data = {
-            8'hB7, 8'hB6, 8'hB5, 8'hB4, 8'hB3, 8'hB2, 8'hB1, 8'hB0,
-            8'hAF, 8'hAE, 8'hAD, 8'hAC, 8'hAB, 8'hAA, 8'hA9, 8'hA8,
-            8'hA7, 8'hA6, 8'hA5, 8'hA4, 8'hA3, 8'hA2, 8'hA1, 8'hA0
+            8'h58, 8'h57, 8'h56, 8'h55, 8'h54, 8'h53, 8'h52, 8'h51,
+            8'h50, 8'h4F, 8'h4E, 8'h4D, 8'h4C, 8'h4B, 8'h4A, 8'h49,
+            8'h48, 8'h47, 8'h46, 8'h45, 8'h44, 8'h43, 8'h42, 8'h41
         };
     end
 
@@ -70,7 +70,7 @@ module top_fpga_basys3_tb;
         btnC = 0;
         #(100);
 
-        for (int i = 23; i >= 0; i--) begin
+        for (int i = 0; i <= 23; i++) begin
             $display("Sending: 0x%0h", send_data[i]);
             uart_send_byte(send_data[i]);
             #(BIT_PERIOD);
