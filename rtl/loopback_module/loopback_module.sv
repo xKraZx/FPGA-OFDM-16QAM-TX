@@ -1,7 +1,7 @@
 
 module loop_back_module
 #(
-    parameter CLK_FREQ   = 100_000_000,
+    parameter CLK_FREQ   = 20_000_000,
     parameter BAUD_RATE  = 115200
 )
 (
@@ -20,7 +20,10 @@ module loop_back_module
 
     assign byte_ready = !tx_full;
 
-    byte_streamer b_streamer_inst (
+    byte_streamer #(
+        .NBYTES_IN(2),
+        .NWORDS(80)
+    ) b_streamer_inst (
         .clk(clk),
         .rst(rst),
         .data_in(data),

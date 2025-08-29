@@ -49,9 +49,9 @@ set sv_files {
 set verilog_files {
 	../rtl/data_receiver_module/uart_rx_wrapper.v
     ../rtl/data_receiver_module/uart_rx.v
-    ../rtl/data_receiver_module/uart_tx.v
-    ../rtl/data_receiver_module/mod_m_counter.v
-    ../rtl/data_receiver_module/fifo.v
+    ../rtl/loopback_module/uart_tx.v
+    ../rtl/shared/mod_m_counter.v
+    ../rtl/shared/fifo.v
  }
 
 # Specify VHDL design files location            -- EDIT

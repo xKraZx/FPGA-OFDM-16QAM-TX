@@ -10,7 +10,7 @@ module byte_streamer_tb;
     logic data_out_ready;
     logic [7:0] data_out;
 
-    byte_streamer #(.NBYTES_IN(2), .NWORDS(4)) dut (
+    byte_streamer #(.NBYTES_IN(2), .NWORDS(2)) dut (
         .clk(clk),
         .rst(rst),
         .data_in_valid(data_in_valid),

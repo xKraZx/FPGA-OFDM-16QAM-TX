@@ -16,9 +16,9 @@ sv work     ../../rtl/data_receiver_module/data_receiver_module.sv \
 verilog work  ../common/glbl.v \
             ../../rtl/data_receiver_module/uart_rx_wrapper.v \
             ../../rtl/data_receiver_module/uart_rx.v \
-            ../../rtl/data_receiver_module/uart_tx.v \
-            ../../rtl/data_receiver_module/mod_m_counter.v \
-            ../../rtl/data_receiver_module/fifo.v \
+            ../../rtl/loopback_module/uart_tx.v \
+            ../../rtl/shared/mod_m_counter.v \
+            ../../rtl/shared/fifo.v \
             ../../ip/async_fifo/async_fifo_sim_netlist.v \
             ../../ip/ifft/ifft_sim_netlist.v \
             ../../ip/clk_gen/clk_gen_sim_netlist.v
