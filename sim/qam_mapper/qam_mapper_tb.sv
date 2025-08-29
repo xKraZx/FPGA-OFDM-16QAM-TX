@@ -1,48 +1,59 @@
 `timescale 1ns / 1ps
 
+`timescale 1ns / 1ps
+
 function automatic signed [15:0] expected_i(input [3:0] sym);
     case (sym)
-        4'b0000: expected_i = -3;
-        4'b0001: expected_i = -3;
-        4'b0011: expected_i = -3;
-        4'b0010: expected_i = -3;
-        4'b0100: expected_i = -1;
-        4'b0101: expected_i = -1;
-        4'b0111: expected_i = -1;
-        4'b0110: expected_i = -1;
-        4'b1100: expected_i =  1;
-        4'b1101: expected_i =  1;
-        4'b1111: expected_i =  1;
-        4'b1110: expected_i =  1;
-        4'b1000: expected_i =  3;
-        4'b1001: expected_i =  3;
-        4'b1011: expected_i =  3;
-        4'b1010: expected_i =  3;
-        default: expected_i = 16'hxxxx;
+        4'b0000: expected_i = -31087;
+        4'b0001: expected_i = -31087;
+        4'b0011: expected_i = -31087;
+        4'b0010: expected_i = -31087;
+
+        4'b0100: expected_i = -10362;
+        4'b0101: expected_i = -10362;
+        4'b0111: expected_i = -10362;
+        4'b0110: expected_i = -10362;
+
+        4'b1100: expected_i =  10362;
+        4'b1101: expected_i =  10362;
+        4'b1111: expected_i =  10362;
+        4'b1110: expected_i =  10362;
+
+        4'b1000: expected_i =  31087;
+        4'b1001: expected_i =  31087;
+        4'b1011: expected_i =  31087;
+        4'b1010: expected_i =  31087;
+
+        default: expected_i = 0;
     endcase
 endfunction
 
 function automatic signed [15:0] expected_q(input [3:0] sym);
     case (sym)
-        4'b0000: expected_q =  3;
-        4'b0001: expected_q =  1;
-        4'b0011: expected_q = -1;
-        4'b0010: expected_q = -3;
-        4'b0100: expected_q =  3;
-        4'b0101: expected_q =  1;
-        4'b0111: expected_q = -1;
-        4'b0110: expected_q = -3;
-        4'b1100: expected_q =  3;
-        4'b1101: expected_q =  1;
-        4'b1111: expected_q = -1;
-        4'b1110: expected_q = -3;
-        4'b1000: expected_q =  3;
-        4'b1001: expected_q =  1;
-        4'b1011: expected_q = -1;
-        4'b1010: expected_q = -3;
-        default: expected_q = 16'hxxxx;
+        4'b0000: expected_q =  31087;
+        4'b0001: expected_q =  10362;
+        4'b0011: expected_q = -10362;
+        4'b0010: expected_q = -31087;
+
+        4'b0100: expected_q =  31087;
+        4'b0101: expected_q =  10362;
+        4'b0111: expected_q = -10362;
+        4'b0110: expected_q = -31087;
+
+        4'b1100: expected_q =  31087;
+        4'b1101: expected_q =  10362;
+        4'b1111: expected_q = -10362;
+        4'b1110: expected_q = -31087;
+
+        4'b1000: expected_q =  31087;
+        4'b1001: expected_q =  10362;
+        4'b1011: expected_q = -10362;
+        4'b1010: expected_q = -31087;
+
+        default: expected_q = 0;
     endcase
 endfunction
+
 
 
 module qam_mapper_tb;
@@ -88,8 +99,8 @@ module qam_mapper_tb;
         #(2*CLK_PERIOD);
         rst = 0;
 
-        for (i = 0; i < 48; i++) begin
-            data_to_map[4*i +: 4] = i[3:0];
+        for (i = 0; i < 24; i++) begin
+            data_to_map[8*i +: 8] = 8'h46;
         end
 
         $display("Czekanie na qam_mapper");
