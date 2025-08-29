@@ -1,54 +1,54 @@
-module byte_streamer (
-    input  logic        clk,
-    input  logic        rst,
 
-    input  logic        data_in_valid,
-    input  logic [15:0] data_in,
+module byte_streamer #(
+    parameter int NBYTES_IN   = 2,
+    parameter int NWORDS      = 80,
+    parameter int BUFFER_SIZE = NBYTES_IN * NWORDS
+)(
+    input  logic                 clk,
+    input  logic                 rst,
 
-    output logic        data_out_valid,
-    input  logic        data_out_ready,
-    output logic [7:0]  data_out
+    input  logic                 data_in_valid,
+    input  logic [8*NBYTES_IN-1:0] data_in,
+
+    output logic                 data_out_valid,
+    input  logic                 data_out_ready,
+    output logic [7:0]           data_out
 );
 
-    logic [7:0] buffer [0:159];
-    logic [8:0] r_ptr;
-    logic [6:0] w_cnt;
-    logic       writing, reading;
-
+    logic [7:0] buffer [0:BUFFER_SIZE-1];
+    logic [$clog2(BUFFER_SIZE):0] r_ptr;
+    logic [$clog2(NWORDS):0]      w_cnt;
+    logic       reading_flag;
 
     always_ff @(posedge clk) begin
         if (rst) begin
-            writing <= 0;
-            reading <= 0;
+            reading_flag <= 0;
             w_cnt   <= 0;
             r_ptr   <= 0;
         end else begin
-            if (data_in_valid && !writing && !reading) begin
-                writing <= 1;
-                w_cnt   <= 0;
-            end
+            if (data_in_valid && !reading_flag) begin
 
-            if (writing) begin
-                buffer[w_cnt*2 + 0] <= data_in[15:8];
-                buffer[w_cnt*2 + 1] <= data_in[7:0];
+                for (int i = 0; i < NBYTES_IN; i++) begin
+                    buffer[w_cnt*NBYTES_IN + i] <= data_in[8*(NBYTES_IN-1-i) +: 8];
+                end
 
                 w_cnt <= w_cnt + 1;
-                if (w_cnt == 79) begin
-                    writing <= 0;
-                    reading <= 1;
+                if (w_cnt == NWORDS-1) begin
+                    reading_flag <= 1;
+                    w_cnt   <= 0;
                     r_ptr   <= 0;
                 end
             end
 
-            if (reading && data_out_ready) begin
+            if (reading_flag && data_out_ready) begin
                 r_ptr <= r_ptr + 1;
-                if (r_ptr == 319)
-                    reading <= 0;
+                if (r_ptr == BUFFER_SIZE-1)
+                    reading_flag <= 0;
             end
         end
     end
 
     assign data_out       = buffer[r_ptr];
-    assign data_out_valid = reading;
+    assign data_out_valid = reading_flag;
 
 endmodule
