@@ -1,5 +1,5 @@
 
-interface axis4stream_if #(parameter DATA_WIDTH = 0, DATA_DEPTH = 0);
+interface axi4stream_if #(parameter DATA_WIDTH = 8, DATA_DEPTH = 1);
     logic tvalid, tready, tlast;
     logic [DATA_WIDTH-1:0] tdata [0:DATA_DEPTH-1];
 
