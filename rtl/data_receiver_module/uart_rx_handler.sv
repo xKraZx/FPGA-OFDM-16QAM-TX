@@ -2,14 +2,11 @@ module uart_rx_handler
 #(
     parameter CLK_FREQ   = 100_000_000,
     parameter BAUD_RATE  = 115200
-)
-(
+)(
     input  logic clk,
     input  logic rst,
     input  logic rx,
-    input logic byte_ready_in,
-    output logic        byte_valid_out,
-    output logic [7:0]  byte_data_out
+    axi4stream_if.master out
 );
 
     timeunit 1ns;
@@ -18,7 +15,6 @@ module uart_rx_handler
     localparam OVERSAMPLING = 16;
     localparam DVSR = CLK_FREQ / (BAUD_RATE * OVERSAMPLING);  
 
-    // FSM states
     enum bit [1:0] {
         IDLE = 2'b00,
         RECEIVE_PREPARE = 2'b01,
@@ -32,27 +28,24 @@ module uart_rx_handler
 
     logic byte_valid_next;
 
-    // FSM state register and control logic
     always_ff @(posedge clk) begin
         if (rst) begin
             state <= IDLE;
             rd_uart <= 0;
-            byte_valid_out <= 0;
+            out.tvalid <= 0;
         end else begin
             state <= state_next;
             rd_uart <= rd_next;
-            byte_valid_out <= byte_valid_next;
+            out.tvalid <= byte_valid_next;
         end
     end
 
-    // Byte capture logic
     always_ff @(posedge clk) begin
         if (state_next == RECEIVE && state == RECEIVE_PREPARE) begin
-            byte_data_out <= uart_received_data;
+            out.tdata[0] <= uart_received_data;
         end
     end
 
-    // FSM next state and output logic
     always_comb begin
         state_next = state;
         rd_next = 1'b0;
@@ -71,7 +64,7 @@ module uart_rx_handler
             RECEIVE: begin
                 byte_valid_next = 1'b1;
 
-                if (byte_ready_in) begin
+                if (out.tready) begin
                     if (!rx_empty) begin
                         rd_next = 1'b1;
                         state_next = RECEIVE_PREPARE;
@@ -87,7 +80,6 @@ module uart_rx_handler
         endcase
     end
 
-    // UART instance (RX only)
     uart_rx_wrapper #(
         .DBIT(8),
         .SB_TICK(16),
