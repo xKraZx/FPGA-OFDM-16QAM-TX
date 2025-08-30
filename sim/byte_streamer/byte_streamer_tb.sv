@@ -10,7 +10,7 @@ module byte_streamer_tb;
     logic data_out_ready;
     logic [7:0] data_out;
 
-    byte_streamer #(.NBYTES_IN(2), .NWORDS(2)) dut (
+    byte_streamer #(.NBYTES_IN(2), .NWORDS(3)) dut (
         .clk(clk),
         .rst(rst),
         .data_in_valid(data_in_valid),
@@ -21,7 +21,7 @@ module byte_streamer_tb;
     );
 
     initial clk = 0;
-    always #5 clk = ~clk; // 100 MHz
+    always #25 clk = ~clk; // 20 MHz
 
     initial begin
         $display("=== Start Testbench ===");
@@ -30,12 +30,14 @@ module byte_streamer_tb;
         data_in = 16'h0000;
         data_out_ready = 1;
 
-        #20;
+        #200;
         rst = 0;
 
         @(posedge clk);
         data_in = 16'hA1B2;
         data_in_valid = 1;
+        @(posedge clk);
+        data_in = 16'hC3D4;
         @(posedge clk);
         data_in = 16'hC3D4;
         @(posedge clk);

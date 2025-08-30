@@ -31,6 +31,7 @@ module byte_streamer #(
                 for (int i = 0; i < NBYTES_IN; i++) begin
                     buffer[w_cnt*NBYTES_IN + i] <= data_in[8*(NBYTES_IN-1-i) +: 8];
                 end
+                
 
                 w_cnt <= w_cnt + 1;
                 if (w_cnt == NWORDS-1) begin
@@ -48,7 +49,7 @@ module byte_streamer #(
         end
     end
 
-    assign data_out       = buffer[r_ptr];
+    assign data_out       = reading_flag ? buffer[r_ptr] : 0;
     assign data_out_valid = reading_flag;
 
 endmodule
