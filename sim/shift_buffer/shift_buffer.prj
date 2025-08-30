@@ -1,0 +1,5 @@
+
+sv work ../../rtl/data_receiver_module/shift_buffer.sv \
+        shift_buffer_tb.sv
+
+verilog work ../common/glbl.v
