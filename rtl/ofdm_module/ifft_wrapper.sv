@@ -113,6 +113,9 @@ module ifft_wrapper #(
         .m_axis_data_tready(m_axis_data_tready),
         .m_axis_data_tlast(m_axis_data_tlast),
         .m_axis_status_tready(1'b1),
+        .m_axis_data_tuser(),
+        .m_axis_status_tdata(),
+        .m_axis_status_tvalid(),
         .event_fft_overflow(ifft_overflow)
     );
     

@@ -5,7 +5,7 @@ module qam_mapper #(
     input  logic         clk,
     input  logic         rst,
 
-    input  logic [23:0][7:0]   data_to_map_in_l,
+    input  logic [191:0] data_to_map_in_l,
     input  logic         data_valid_in_l,
     output logic         data_ready_out_l, 
 
