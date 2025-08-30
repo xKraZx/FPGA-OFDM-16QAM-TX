@@ -6,8 +6,8 @@ sv work ../../rtl/data_receiver_module/data_receiver_module.sv \
 
 
 verilog work    ../../rtl/data_receiver_module/uart_rx.v \
-                ../../rtl/data_receiver_module/fifo.v \
+                ../../rtl/shared/fifo.v \
                 ../../rtl/data_receiver_module/uart_rx_wrapper.v \
-                ../../rtl/data_receiver_module/mod_m_counter.v
+                ../../rtl/shared/mod_m_counter.v
 
 verilog work ../common/glbl.v

@@ -13,7 +13,8 @@ module ifft_wrapper #(
     output logic [(2*RES)-1:0] ifft_data_out_r,
     output logic        ifft_valid_out_r,
     input  logic        ifft_ready_in_r,
-    output logic        ifft_last_out_r
+    output logic        ifft_last_out_r,
+    output logic        ifft_overflow
 );
 
     localparam W = RES * 2;
@@ -21,7 +22,7 @@ module ifft_wrapper #(
     localparam logic [5:0] CP_LEN = 6'd16;
 
     localparam logic FWD_INV = 1'b0;
-    localparam logic [5:0] SCALE_SCH = 6'b010101;
+    localparam logic [5:0] SCALE_SCH = 6'b001110;
 
 
     typedef enum logic [1:0] {STARTUP, ALLOW_TRANSACTION, RST} state_t;
@@ -110,7 +111,9 @@ module ifft_wrapper #(
         .m_axis_data_tdata(m_axis_data_tdata),
         .m_axis_data_tvalid(m_axis_data_tvalid),
         .m_axis_data_tready(m_axis_data_tready),
-        .m_axis_data_tlast(m_axis_data_tlast)
+        .m_axis_data_tlast(m_axis_data_tlast),
+        .m_axis_status_tready(1'b1),
+        .event_fft_overflow(ifft_overflow)
     );
     
 endmodule

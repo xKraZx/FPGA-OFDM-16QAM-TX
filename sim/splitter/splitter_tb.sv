@@ -7,7 +7,6 @@ module splitter_tb;
     logic         s_axis_tvalid;
     logic         s_axis_tready;
     logic [31:0]  s_axis_tdata;
-    logic         s_axis_tlast;
 
     logic [15:0] data_re;
     logic [15:0] data_im;
@@ -19,7 +18,6 @@ module splitter_tb;
         .s_axis_tvalid(s_axis_tvalid),
         .s_axis_tready(s_axis_tready),
         .s_axis_tdata(s_axis_tdata),
-        .s_axis_tlast(s_axis_tlast),
         .data_re(data_re),
         .data_im(data_im)
     );
@@ -36,7 +34,6 @@ module splitter_tb;
         rst = 1;
         s_axis_tvalid = 0;
         s_axis_tdata  = 32'd0;
-        s_axis_tlast  = 0;
 
         #(2 * CLK_PERIOD);
         rst = 0;
@@ -60,7 +57,6 @@ module splitter_tb;
         // Trzeci zestaw
         s_axis_tvalid = 1;
         s_axis_tdata  = 32'h11223344;
-        s_axis_tlast  = 1;
         #10;
 
         #50;

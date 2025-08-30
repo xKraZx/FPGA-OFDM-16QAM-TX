@@ -11,7 +11,8 @@ module ofdm_module
 
     output logic [15:0]  module_re_out,
     output logic [15:0]  module_im_out,
-    output logic         debug_line_tlast_sig
+    output logic         module_data_valid_out,
+    output logic         ifft_overflow
 );
     
     logic rstn;
@@ -30,7 +31,7 @@ module ofdm_module
     logic        composite_samples_valid, composite_samples_ready, composite_samples_last;
 
     logic [31:0] async_fifo_data;
-    logic        async_fifo_valid, async_fifo_ready, async_fifo_last;
+    logic        async_fifo_valid, async_fifo_ready;
 
     assign rstn = !rst;
 
@@ -84,7 +85,8 @@ ifft_wrapper ifft_inst
     .ifft_data_out_r(composite_samples),
     .ifft_valid_out_r(composite_samples_valid),
     .ifft_ready_in_r(composite_samples_ready),
-    .ifft_last_out_r(composite_samples_last)
+    .ifft_last_out_r(composite_samples_last),
+    .ifft_overflow(ifft_overflow)
 );
 
 async_fifo a_fifo_inst
@@ -99,7 +101,7 @@ async_fifo a_fifo_inst
     .m_axis_tvalid  (async_fifo_valid),
     .m_axis_tready  (async_fifo_ready),
     .m_axis_tdata   (async_fifo_data),
-    .m_axis_tlast   (async_fifo_last)
+    .m_axis_tlast   ()
 );
 
 splitter splitter_inst
@@ -109,10 +111,9 @@ splitter splitter_inst
     .s_axis_tdata(async_fifo_data),
     .s_axis_tvalid(async_fifo_valid),
     .s_axis_tready(async_fifo_ready),
-    .s_axis_tlast(async_fifo_last),
     .data_re(module_re_out),
     .data_im(module_im_out),
-    .axis_tlast_debug(debug_line_tlast_sig)
+    .data_valid(module_data_valid_out)
 );
     
 endmodule

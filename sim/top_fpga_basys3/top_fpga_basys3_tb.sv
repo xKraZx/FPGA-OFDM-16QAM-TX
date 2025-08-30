@@ -3,18 +3,19 @@
 module top_fpga_basys3_tb;
 
     parameter CLK_PERIOD = 10;
+    parameter CLK_PERIOD_20MHz = 50;
     parameter BAUD_RATE   = 115200;
     parameter BIT_PERIOD  = 1_000_000_000 / BAUD_RATE;
 
     logic        clk;
     logic        btnC;
 
-    logic        RsRx;
+    logic        RsRx, RsTx;
 
-    logic  [7:0]   JA;
-    logic  [7:0]   JXADC;
-    logic  [7:0]   JB;
-    logic  [7:0]   JC;
+    logic  [7:0]   JB_8bit_DAC_re;
+    logic  [7:0]   JC_8bit_DAC_im;
+
+    logic Sig_Trigger;
 
     initial begin
         clk = 1'b0;
@@ -25,10 +26,10 @@ module top_fpga_basys3_tb;
         .clk,
         .btnC,
         .RsRx,
-        .JA,
-        .JXADC,
-        .JB,
-        .JC
+        .RsTx,
+        .JB_8bit_DAC_re,
+        .JC_8bit_DAC_im,
+        .Sig_Trigger
     );
 
     task uart_send_byte(input [7:0] byte_to_send);
@@ -50,15 +51,11 @@ module top_fpga_basys3_tb;
         end
     endtask
 
-    logic [23:0][7:0] expected_data;
-
-    initial begin
-        expected_data = {
-            8'hB7, 8'hB6, 8'hB5, 8'hB4, 8'hB3, 8'hB2, 8'hB1, 8'hB0,
-            8'hAF, 8'hAE, 8'hAD, 8'hAC, 8'hAB, 8'hAA, 8'hA9, 8'hA8,
-            8'hA7, 8'hA6, 8'hA5, 8'hA4, 8'hA3, 8'hA2, 8'hA1, 8'hA0
-        };
-    end
+    logic [23:0][7:0] send_data = {
+        8'h58, 8'h57, 8'h56, 8'h55, 8'h54, 8'h53, 8'h52, 8'h51,
+        8'h50, 8'h4F, 8'h4E, 8'h4D, 8'h4C, 8'h4B, 8'h4A, 8'h49,
+        8'h48, 8'h47, 8'h46, 8'h45, 8'h44, 8'h43, 8'h42, 8'h41
+    };
 
     initial begin
         $display("=== Start Testbench ===");
@@ -70,17 +67,21 @@ module top_fpga_basys3_tb;
         btnC = 0;
         #(100);
 
-        for (int i = 23; i >= 0; i--) begin
-            $display("Sending: 0x%0h", expected_data[i]);
-            uart_send_byte(expected_data[i]);
+        for (int i = 0; i <= 23; i++) begin
+            $display("Sending: 0x%0h", send_data[i]);
+            uart_send_byte(8'hFF);
             #(BIT_PERIOD);
         end
+
+        #(82*CLK_PERIOD_20MHz);
+        //$finish;
+        $stop;
 
     end
 
     initial begin
-        $monitor($time, ": rst=%0b, data_re_h=%h, data_re_l=%h, data_im_h=%h, data_im_l=%h",
-                 btnC, JA, JXADC, JB, JC);
+        $monitor($time, ": rst=%0b, data_re=%h, data_im=%h",
+                 btnC, JB_8bit_DAC_re, JC_8bit_DAC_im);
     end
 
 endmodule
