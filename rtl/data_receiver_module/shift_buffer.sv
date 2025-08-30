@@ -1,4 +1,6 @@
-module shift_buffer (
+module shift_buffer #(
+    parameter DATA_COUNT = 24
+)(
     input  wire        clk,
     input  wire        rst,
     input  wire [7:0]  buffer_data_in_l,
@@ -6,12 +8,12 @@ module shift_buffer (
     output logic    buffer_ready_out_l,
 
     input logic     frame_ready_in_r,
-    output wire [23:0][7:0] frame_data_out_r,
+    output wire [DATA_COUNT*8-1:0] frame_data_out_r,
     output logic         frame_valid_out_r
 );
     logic frame_valid_nxt, buffer_ready_nxt;
-    logic [23:0][7:0] shift_reg, shift_reg_nxt;
-    logic [4:0]   count, count_nxt;
+    logic [DATA_COUNT-1:0][7:0] shift_reg, shift_reg_nxt;
+    logic [$clog2(DATA_COUNT):0]   count, count_nxt;
 
     typedef enum logic [1:0] {
         IDLE,
@@ -47,7 +49,7 @@ module shift_buffer (
         case (state)
             IDLE: begin
                 if (buffer_valid_in_l && buffer_ready_out_l) begin
-                    shift_reg_nxt = {{shift_reg[22:0]}, buffer_data_in_l};
+                    shift_reg_nxt = {{shift_reg[DATA_COUNT-2:0]}, buffer_data_in_l};
                     count_nxt = 1;
                     state_nxt = FILLING;
                 end
@@ -57,11 +59,11 @@ module shift_buffer (
             FILLING: begin
                 buffer_ready_nxt = 1;
 
-                if (count == 24) begin
+                if (count == DATA_COUNT) begin
                     state_nxt = FRAME_READY;
                     buffer_ready_nxt = 0;
                 end else if (buffer_valid_in_l && buffer_ready_out_l) begin
-                    shift_reg_nxt = {{shift_reg[22:0]}, buffer_data_in_l};
+                    shift_reg_nxt = {{shift_reg[DATA_COUNT-2:0]}, buffer_data_in_l};
                     count_nxt = count + 1;
                 end
             end

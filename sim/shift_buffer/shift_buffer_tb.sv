@@ -3,6 +3,7 @@
 module shift_buffer_tb;
 
     localparam CLK_PERIOD = 10;
+    localparam DATA_COUNT = 24;
 
     logic clk;
     logic rst;
@@ -11,13 +12,13 @@ module shift_buffer_tb;
     logic        buffer_ready_out_l;
 
     logic        frame_ready_in_r;
-    logic [23:0][7:0] frame_data_out_r;
+    logic [DATA_COUNT-1:0][7:0] frame_data_out_r;
     logic        frame_valid_out_r;
 
     initial clk = 0;
     always #(CLK_PERIOD/2) clk = ~clk;
 
-    shift_buffer uut (
+    shift_buffer #(DATA_COUNT) dut (
         .clk(clk),
         .rst(rst),
         .buffer_data_in_l(buffer_data_in_l),
@@ -38,7 +39,7 @@ module shift_buffer_tb;
         #(2*CLK_PERIOD);
         rst = 0;
 
-        repeat (24) begin
+        repeat (DATA_COUNT) begin
             @(posedge clk);
             if (buffer_ready_out_l) begin
                 buffer_data_in_l = $random;
