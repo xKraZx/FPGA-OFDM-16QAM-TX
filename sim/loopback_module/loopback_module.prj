@@ -1,0 +1,10 @@
+
+sv work ../../rtl/loopback_module/byte_streamer.sv \
+        ../../rtl/loopback_module/loopback_module.sv \
+        loopback_module_tb.sv
+
+verilog work ../common/glbl.v \
+            ../../rtl/shared/fifo.v \
+            ../../rtl/shared/mod_m_counter.v \
+            ../../rtl/loopback_module/uart_tx.v \
+            ../../rtl/loopback_module/uart_tx_wrapper.v

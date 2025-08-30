@@ -8,7 +8,7 @@
 # Initialize enviorment for working with the project.
 
 export ROOT_DIR=$(pwd)
-export PATH=tools:${PATH}
+export PATH=tools:fpga/scripts:${PATH}
 export VIVADO_DIR=$(which vivado | sed "s/bin\/vivado//")
 
 # Create local git repository - required for scripts

@@ -30,6 +30,9 @@ xvlog*
 xelab*
 xsim*
 
+ip/
+Projekt.code-workspace
+
 dvt_build.log
 .dvt/
 

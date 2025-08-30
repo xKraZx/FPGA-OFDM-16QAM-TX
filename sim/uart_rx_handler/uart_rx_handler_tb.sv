@@ -1,7 +1,7 @@
 
 `timescale 1ns / 1ps
 
-module uart_handler_tb;
+module uart_rx_handler_tb;
 
         // Parametry UART
     parameter CLK_FREQ_HZ = 100_000_000;    // 100 MHz
@@ -27,7 +27,7 @@ module uart_handler_tb;
 
 
     // UART Handler instancja
-    uart_handler #(
+    uart_rx_handler #(
         .BAUD_RATE(BAUD_RATE),
         .CLK_FREQ(CLK_FREQ_HZ)
     )

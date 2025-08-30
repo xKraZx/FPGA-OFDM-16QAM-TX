@@ -6,7 +6,7 @@
 ## Clock signal
 set_property PACKAGE_PIN W5 [get_ports clk]
 	set_property IOSTANDARD LVCMOS33 [get_ports clk]
-	create_clock -period 10.000 [get_ports clk]
+	#create_clock -period 10.000 [get_ports clk]
 	#create_clock -add -name sys_clk_pin -period 10.00 -waveform {0 5} [get_ports clk]
 
 ## Switches
@@ -124,11 +124,11 @@ set_property PACKAGE_PIN U18 [get_ports btnC]
 
 ##Pmod Header JA
 ##Sch name = JA1
-set_property PACKAGE_PIN J1 [get_ports {JA1}]
-	set_property IOSTANDARD LVCMOS33 [get_ports {JA1}]
+set_property PACKAGE_PIN J1 [get_ports Sig_Trigger]
+	set_property IOSTANDARD LVCMOS33 [get_ports Sig_Trigger]
 ##Sch name = JA2
-#set_property PACKAGE_PIN L2 [get_ports {JA[1]}]
-	#set_property IOSTANDARD LVCMOS33 [get_ports {JA[1]}]
+#set_property PACKAGE_PIN L2 [get_ports JA_debug]
+	#set_property IOSTANDARD LVCMOS33 [get_ports JA_debug]
 ##Sch name = JA3
 #set_property PACKAGE_PIN J2 [get_ports {JA[2]}]
 	#set_property IOSTANDARD LVCMOS33 [get_ports {JA[2]}]
@@ -152,57 +152,57 @@ set_property PACKAGE_PIN J1 [get_ports {JA1}]
 
 ##Pmod Header JB
 ##Sch name = JB1
-#set_property PACKAGE_PIN A14 [get_ports {JB[0]}]
-	#set_property IOSTANDARD LVCMOS33 [get_ports {JB[0]}]
+set_property PACKAGE_PIN A14 [get_ports {JB_8bit_DAC_re[0]}]
+	set_property IOSTANDARD LVCMOS33 [get_ports {JB_8bit_DAC_re[0]}]
 ##Sch name = JB2
-#set_property PACKAGE_PIN A16 [get_ports {JB[1]}]
-	#set_property IOSTANDARD LVCMOS33 [get_ports {JB[1]}]
+set_property PACKAGE_PIN A16 [get_ports {JB_8bit_DAC_re[1]}]
+	set_property IOSTANDARD LVCMOS33 [get_ports {JB_8bit_DAC_re[1]}]
 ##Sch name = JB3
-#set_property PACKAGE_PIN B15 [get_ports {JB[2]}]
-	#set_property IOSTANDARD LVCMOS33 [get_ports {JB[2]}]
+set_property PACKAGE_PIN B15 [get_ports {JB_8bit_DAC_re[2]}]
+	set_property IOSTANDARD LVCMOS33 [get_ports {JB_8bit_DAC_re[2]}]
 ##Sch name = JB4
-#set_property PACKAGE_PIN B16 [get_ports {JB[3]}]
-	#set_property IOSTANDARD LVCMOS33 [get_ports {JB[3]}]
+set_property PACKAGE_PIN B16 [get_ports {JB_8bit_DAC_re[3]}]
+	set_property IOSTANDARD LVCMOS33 [get_ports {JB_8bit_DAC_re[3]}]
 ##Sch name = JB7
-#set_property PACKAGE_PIN A15 [get_ports {JB[4]}]
-	#set_property IOSTANDARD LVCMOS33 [get_ports {JB[4]}]
+set_property PACKAGE_PIN A15 [get_ports {JB_8bit_DAC_re[4]}]
+	set_property IOSTANDARD LVCMOS33 [get_ports {JB_8bit_DAC_re[4]}]
 ##Sch name = JB8
-#set_property PACKAGE_PIN A17 [get_ports {JB[5]}]
-	#set_property IOSTANDARD LVCMOS33 [get_ports {JB[5]}]
+set_property PACKAGE_PIN A17 [get_ports {JB_8bit_DAC_re[5]}]
+	set_property IOSTANDARD LVCMOS33 [get_ports {JB_8bit_DAC_re[5]}]
 ##Sch name = JB9
-#set_property PACKAGE_PIN C15 [get_ports {JB[6]}]
-	#set_property IOSTANDARD LVCMOS33 [get_ports {JB[6]}]
+set_property PACKAGE_PIN C15 [get_ports {JB_8bit_DAC_re[6]}]
+	set_property IOSTANDARD LVCMOS33 [get_ports {JB_8bit_DAC_re[6]}]
 ##Sch name = JB10
-#set_property PACKAGE_PIN C16 [get_ports {JB[7]}]
-	#set_property IOSTANDARD LVCMOS33 [get_ports {JB[7]}]
+set_property PACKAGE_PIN C16 [get_ports {JB_8bit_DAC_re[7]}]
+	set_property IOSTANDARD LVCMOS33 [get_ports {JB_8bit_DAC_re[7]}]
 
 
 
 ##Pmod Header JC
 ##Sch name = JC1
-#set_property PACKAGE_PIN K17 [get_ports {JC[0]}]
-	#set_property IOSTANDARD LVCMOS33 [get_ports {JC[0]}]
+set_property PACKAGE_PIN K17 [get_ports {JC_8bit_DAC_im[0]}]
+	set_property IOSTANDARD LVCMOS33 [get_ports {JC_8bit_DAC_im[0]}]
 ##Sch name = JC2
-#set_property PACKAGE_PIN M18 [get_ports {JC[1]}]
-	#set_property IOSTANDARD LVCMOS33 [get_ports {JC[1]}]
+set_property PACKAGE_PIN M18 [get_ports {JC_8bit_DAC_im[1]}]
+	set_property IOSTANDARD LVCMOS33 [get_ports {JC_8bit_DAC_im[1]}]
 ##Sch name = JC3
-#set_property PACKAGE_PIN N17 [get_ports {JC[2]}]
-	#set_property IOSTANDARD LVCMOS33 [get_ports {JC[2]}]
+set_property PACKAGE_PIN N17 [get_ports {JC_8bit_DAC_im[2]}]
+	set_property IOSTANDARD LVCMOS33 [get_ports {JC_8bit_DAC_im[2]}]
 ##Sch name = JC4
-#set_property PACKAGE_PIN P18 [get_ports {JC[3]}]
-	#set_property IOSTANDARD LVCMOS33 [get_ports {JC[3]}]
+set_property PACKAGE_PIN P18 [get_ports {JC_8bit_DAC_im[3]}]
+	set_property IOSTANDARD LVCMOS33 [get_ports {JC_8bit_DAC_im[3]}]
 ##Sch name = JC7
-#set_property PACKAGE_PIN L17 [get_ports {JC[4]}]
-	#set_property IOSTANDARD LVCMOS33 [get_ports {JC[4]}]
+set_property PACKAGE_PIN L17 [get_ports {JC_8bit_DAC_im[4]}]
+	set_property IOSTANDARD LVCMOS33 [get_ports {JC_8bit_DAC_im[4]}]
 ##Sch name = JC8
-#set_property PACKAGE_PIN M19 [get_ports {JC[5]}]
-	#set_property IOSTANDARD LVCMOS33 [get_ports {JC[5]}]
+set_property PACKAGE_PIN M19 [get_ports {JC_8bit_DAC_im[5]}]
+	set_property IOSTANDARD LVCMOS33 [get_ports {JC_8bit_DAC_im[5]}]
 ##Sch name = JC9
-#set_property PACKAGE_PIN P17 [get_ports {JC[6]}]
-	#set_property IOSTANDARD LVCMOS33 [get_ports {JC[6]}]
+set_property PACKAGE_PIN P17 [get_ports {JC_8bit_DAC_im[6]}]
+	set_property IOSTANDARD LVCMOS33 [get_ports {JC_8bit_DAC_im[6]}]
 ##Sch name = JC10
-#set_property PACKAGE_PIN R18 [get_ports {JC[7]}]
-	#set_property IOSTANDARD LVCMOS33 [get_ports {JC[7]}]
+set_property PACKAGE_PIN R18 [get_ports {JC_8bit_DAC_im[7]}]
+	set_property IOSTANDARD LVCMOS33 [get_ports {JC_8bit_DAC_im[7]}]
 
 
 ##Pmod Header JXADC
@@ -220,7 +220,7 @@ set_property PACKAGE_PIN J1 [get_ports {JA1}]
 	#set_property IOSTANDARD LVCMOS33 [get_ports {JXADC[3]}]
 ##Sch name = XA1_N
 #set_property PACKAGE_PIN K3 [get_ports {JXADC[4]}]
-	#set_property IOSTANDARD LVCMOS33 [get_portop_data_receiver_modulets {JXADC[4]}]
+	#set_property IOSTANDARD LVCMOS33 [get_ports {JXADC[4]}]
 ##Sch name = XA2_N
 #set_property PACKAGE_PIN M3 [get_ports {JXADC[5]}]
 	#set_property IOSTANDARD LVCMOS33 [get_ports {JXADC[5]}]
@@ -234,50 +234,50 @@ set_property PACKAGE_PIN J1 [get_ports {JA1}]
 
 
 ##VGA Connector
-set_property PACKAGE_PIN G19 [get_ports {vgaRed[0]}]
-	set_property IOSTANDARD LVCMOS33 [get_ports {vgaRed[0]}]
-set_property PACKAGE_PIN H19 [get_ports {vgaRed[1]}]
-	set_property IOSTANDARD LVCMOS33 [get_ports {vgaRed[1]}]
-set_property PACKAGE_PIN J19 [get_ports {vgaRed[2]}]
-	set_property IOSTANDARD LVCMOS33 [get_ports {vgaRed[2]}]
-set_property PACKAGE_PIN N19 [get_ports {vgaRed[3]}]
-	set_property IOSTANDARD LVCMOS33 [get_ports {vgaRed[3]}]
-set_property PACKAGE_PIN N18 [get_ports {vgaBlue[0]}]
-	set_property IOSTANDARD LVCMOS33 [get_ports {vgaBlue[0]}]
-set_property PACKAGE_PIN L18 [get_ports {vgaBlue[1]}]
-	set_property IOSTANDARD LVCMOS33 [get_ports {vgaBlue[1]}]
-set_property PACKAGE_PIN K18 [get_ports {vgaBlue[2]}]
-	set_property IOSTANDARD LVCMOS33 [get_ports {vgaBlue[2]}]
-set_property PACKAGE_PIN J18 [get_ports {vgaBlue[3]}]
-	set_property IOSTANDARD LVCMOS33 [get_ports {vgaBlue[3]}]
-set_property PACKAGE_PIN J17 [get_ports {vgaGreen[0]}]
-	set_property IOSTANDARD LVCMOS33 [get_ports {vgaGreen[0]}]
-set_property PACKAGE_PIN H17 [get_ports {vgaGreen[1]}]
-	set_property IOSTANDARD LVCMOS33 [get_ports {vgaGreen[1]}]
-set_property PACKAGE_PIN G17 [get_ports {vgaGreen[2]}]
-	set_property IOSTANDARD LVCMOS33 [get_ports {vgaGreen[2]}]
-set_property PACKAGE_PIN D17 [get_ports {vgaGreen[3]}]
-	set_property IOSTANDARD LVCMOS33 [get_ports {vgaGreen[3]}]
-set_property PACKAGE_PIN P19 [get_ports Hsync]
-	set_property IOSTANDARD LVCMOS33 [get_ports Hsync]
-set_property PACKAGE_PIN R19 [get_ports Vsync]
-	set_property IOSTANDARD LVCMOS33 [get_ports Vsync]
+#set_property PACKAGE_PIN G19 [get_ports {vgaRed[0]}]
+	#set_property IOSTANDARD LVCMOS33 [get_ports {vgaRed[0]}]
+#set_property PACKAGE_PIN H19 [get_ports {vgaRed[1]}]
+	#set_property IOSTANDARD LVCMOS33 [get_ports {vgaRed[1]}]
+#set_property PACKAGE_PIN J19 [get_ports {vgaRed[2]}]
+	#set_property IOSTANDARD LVCMOS33 [get_ports {vgaRed[2]}]
+#set_property PACKAGE_PIN N19 [get_ports {vgaRed[3]}]
+	#set_property IOSTANDARD LVCMOS33 [get_ports {vgaRed[3]}]
+#set_property PACKAGE_PIN N18 [get_ports {vgaBlue[0]}]
+	#set_property IOSTANDARD LVCMOS33 [get_ports {vgaBlue[0]}]
+#set_property PACKAGE_PIN L18 [get_ports {vgaBlue[1]}]
+	#set_property IOSTANDARD LVCMOS33 [get_ports {vgaBlue[1]}]
+#set_property PACKAGE_PIN K18 [get_ports {vgaBlue[2]}]
+	#set_property IOSTANDARD LVCMOS33 [get_ports {vgaBlue[2]}]
+#set_property PACKAGE_PIN J18 [get_ports {vgaBlue[3]}]
+	#set_property IOSTANDARD LVCMOS33 [get_ports {vgaBlue[3]}]
+#set_property PACKAGE_PIN J17 [get_ports {vgaGreen[0]}]
+	#set_property IOSTANDARD LVCMOS33 [get_ports {vgaGreen[0]}]
+#set_property PACKAGE_PIN H17 [get_ports {vgaGreen[1]}]
+	#set_property IOSTANDARD LVCMOS33 [get_ports {vgaGreen[1]}]
+#set_property PACKAGE_PIN G17 [get_ports {vgaGreen[2]}]
+	#set_property IOSTANDARD LVCMOS33 [get_ports {vgaGreen[2]}]
+#set_property PACKAGE_PIN D17 [get_ports {vgaGreen[3]}]
+	#set_property IOSTANDARD LVCMOS33 [get_ports {vgaGreen[3]}]
+#set_property PACKAGE_PIN P19 [get_ports Hsync]
+	#set_property IOSTANDARD LVCMOS33 [get_ports Hsync]
+#set_property PACKAGE_PIN R19 [get_ports Vsync]
+	#set_property IOSTANDARD LVCMOS33 [get_ports Vsync]
 
 
 ##USB-RS232 Interface
-#set_property PACKAGE_PIN B18 [get_ports RsRx]
-	#set_property IOSTANDARD LVCMOS33 [get_ports RsRx]
-#set_property PACKAGE_PIN A18 [get_ports RsTx]
-	#set_property IOSTANDARD LVCMOS33 [get_ports RsTx]
+set_property PACKAGE_PIN B18 [get_ports RsRx]
+	set_property IOSTANDARD LVCMOS33 [get_ports RsRx]
+set_property PACKAGE_PIN A18 [get_ports RsTx]
+	set_property IOSTANDARD LVCMOS33 [get_ports RsTx]
 
 
 ##USB HID (PS/2)
-set_property PACKAGE_PIN C17 [get_ports PS2Clk]
-	set_property IOSTANDARD LVCMOS33 [get_ports PS2Clk]
-	set_property PULLUP true [get_ports PS2Clk]
-set_property PACKAGE_PIN B17 [get_ports PS2Data]
-	set_property IOSTANDARD LVCMOS33 [get_ports PS2Data]
-	set_property PULLUP true [get_ports PS2Data]
+#set_property PACKAGE_PIN C17 [get_ports PS2Clk]
+	#set_property IOSTANDARD LVCMOS33 [get_ports PS2Clk]
+	#set_property PULLUP true [get_ports PS2Clk]
+#set_property PACKAGE_PIN B17 [get_ports PS2Data]
+	#set_property IOSTANDARD LVCMOS33 [get_ports PS2Data]
+	#set_property PULLUP true [get_ports PS2Data]
 
 
 ##Quad SPI Flash

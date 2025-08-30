@@ -1,6 +1,7 @@
 
-module qam_mapper 
-(
+module qam_mapper #(
+    parameter RES = 16
+)(
     input  logic         clk,
     input  logic         rst,
 
@@ -8,8 +9,8 @@ module qam_mapper
     input  logic         data_valid_in_l,
     output logic         data_ready_out_l, 
 
-    output logic signed [15:0]  qam_re_out_r [0:47],
-    output logic signed [15:0]  qam_im_out_r [0:47],
+    output logic signed [RES-1:0]  qam_re_out_r [0:47],
+    output logic signed [RES-1:0]  qam_im_out_r [0:47],
     output logic         symbols_valid_out_r,
     input  logic         symbols_ready_in_r
 );
@@ -40,7 +41,7 @@ module qam_mapper
     genvar i;
     generate
         for (i = 0; i < 48; i = i + 1) begin : qam_blocks
-            qam u_qam (
+            qam #( .RES(RES) ) u_qam (
                 .bits_in(data_4bits[i]),
                 .i_out(qam_re_out_r[i]),
                 .q_out(qam_im_out_r[i])

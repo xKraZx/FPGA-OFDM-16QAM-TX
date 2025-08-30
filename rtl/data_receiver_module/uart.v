@@ -13,9 +13,13 @@ module uart
    )
    (
     input wire clk, reset,
-    input wire rd_uart, wr_uart, rx,
+    
+    input wire rd_uart, rx,
+    output wire rx_empty,
     input wire [7:0] w_data,
-    output wire tx_full, rx_empty, tx,
+
+    input wire wr_uart,
+    output wire tx_full, tx,
     output wire [7:0] r_data
    );
 
