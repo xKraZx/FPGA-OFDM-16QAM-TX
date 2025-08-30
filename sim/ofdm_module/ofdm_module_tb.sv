@@ -43,15 +43,11 @@ module ofdm_module_tb;
         .ifft_overflow(ifft_debug)
     );
 
-    logic [23:0][7:0] test_data;
-
-    initial begin
-        test_data = {
-            8'h58, 8'h57, 8'h56, 8'h55, 8'h54, 8'h53, 8'h52, 8'h51,
-            8'h50, 8'h4F, 8'h4E, 8'h4D, 8'h4C, 8'h4B, 8'h4A, 8'h49,
-            8'h48, 8'h47, 8'h46, 8'h45, 8'h44, 8'h43, 8'h42, 8'h41
-        };        
-    end
+    logic [23:0][7:0] test_data = {
+        8'h58, 8'h57, 8'h56, 8'h55, 8'h54, 8'h53, 8'h52, 8'h51,
+        8'h50, 8'h4F, 8'h4E, 8'h4D, 8'h4C, 8'h4B, 8'h4A, 8'h49,
+        8'h48, 8'h47, 8'h46, 8'h45, 8'h44, 8'h43, 8'h42, 8'h41
+    };
 
     property no_overflow;
         @(posedge clk_20Mhz) ifft_debug == 0;

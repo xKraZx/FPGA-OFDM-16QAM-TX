@@ -10,7 +10,7 @@ module top_fpga_basys3_tb;
     logic        clk;
     logic        btnC;
 
-    logic        RsRx;
+    logic        RsRx, RsTx;
 
     logic  [7:0]   JB_8bit_DAC_re;
     logic  [7:0]   JC_8bit_DAC_im;
@@ -26,6 +26,7 @@ module top_fpga_basys3_tb;
         .clk,
         .btnC,
         .RsRx,
+        .RsTx,
         .JB_8bit_DAC_re,
         .JC_8bit_DAC_im,
         .Sig_Trigger
@@ -50,15 +51,11 @@ module top_fpga_basys3_tb;
         end
     endtask
 
-    logic [23:0][7:0] send_data;
-
-    initial begin
-        send_data = {
-            8'h58, 8'h57, 8'h56, 8'h55, 8'h54, 8'h53, 8'h52, 8'h51,
-            8'h50, 8'h4F, 8'h4E, 8'h4D, 8'h4C, 8'h4B, 8'h4A, 8'h49,
-            8'h48, 8'h47, 8'h46, 8'h45, 8'h44, 8'h43, 8'h42, 8'h41
-        };
-    end
+    logic [23:0][7:0] send_data = {
+        8'h58, 8'h57, 8'h56, 8'h55, 8'h54, 8'h53, 8'h52, 8'h51,
+        8'h50, 8'h4F, 8'h4E, 8'h4D, 8'h4C, 8'h4B, 8'h4A, 8'h49,
+        8'h48, 8'h47, 8'h46, 8'h45, 8'h44, 8'h43, 8'h42, 8'h41
+    };
 
     initial begin
         $display("=== Start Testbench ===");
@@ -72,12 +69,13 @@ module top_fpga_basys3_tb;
 
         for (int i = 0; i <= 23; i++) begin
             $display("Sending: 0x%0h", send_data[i]);
-            uart_send_byte(send_data[i]);
+            uart_send_byte(8'hFF);
             #(BIT_PERIOD);
         end
 
         #(82*CLK_PERIOD_20MHz);
-        $finish;
+        //$finish;
+        $stop;
 
     end
 
