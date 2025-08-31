@@ -1,4 +1,4 @@
-
+//Krzysztof Waśko
 module ifft_frame_builder #(
     RES = 16
 )(

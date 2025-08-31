@@ -1,3 +1,4 @@
+//Klaudia Włodarczyk
 `timescale 1ns / 1ps
 
 module shift_buffer_tb;

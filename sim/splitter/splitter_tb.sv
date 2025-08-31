@@ -1,3 +1,4 @@
+//Krzysztof Waśko
 `timescale 1ns/1ps
 
 module splitter_tb;

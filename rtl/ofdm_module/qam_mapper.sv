@@ -1,4 +1,4 @@
-
+//Krzysztof Waśko i Klaudia Włodarczyk
 module qam_mapper #(
     parameter RES = 16
 )(
