@@ -32,7 +32,7 @@ module parallel2serial_tb;
       for (i = 0; i < N; i++) begin
         logic signed [15:0] re = i;
         logic signed [15:0] im = -i;
-        in.tdata[i] = {re[15:0], im[15:0]};
+        in.tdata[i] = {im[15:0], re[15:0]};
       end
     end
   endtask

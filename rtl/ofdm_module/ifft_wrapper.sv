@@ -16,7 +16,7 @@ module ifft_wrapper #(
     localparam logic [5:0] CP_LEN = 6'd16;
 
     localparam logic FWD_INV = 1'b0;
-    localparam logic [5:0] SCALE_SCH = 6'b001110;
+    localparam logic [5:0] SCALE_SCH = 6'b101010;
 
 
     typedef enum logic [1:0] {STARTUP, ALLOW_TRANSACTION, RST} state_t;

@@ -37,8 +37,8 @@ module qam_mapper #(
         for (i = 0; i < 48; i = i + 1) begin : qam_blocks
             qam #( .RES(RES) ) u_qam (
                 .bits_in(data_4bits[i]),
-                .i_out(out.tdata[i][2*RES-1:RES]),
-                .q_out(out.tdata[i][RES-1:0])
+                .i_out(out.tdata[i][RES-1:0]),
+                .q_out(out.tdata[i][2*RES-1:RES])
             );
         end
     endgenerate

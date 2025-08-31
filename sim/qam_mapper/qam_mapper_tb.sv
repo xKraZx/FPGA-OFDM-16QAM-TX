@@ -106,11 +106,11 @@ module qam_mapper_tb;
         wait(out.tvalid == 1);
 
         for (i = 0; i < 48; i++) begin
-            $display("qam_re[%0d]=%0d qam_im[%0d]=%0d", i, out.tdata[i][31:16], i, out.tdata[i][15:0]);
-            assert (out.tdata[i][31:16] == expected_i(in.tdata[0][4*i +: 4]) &&
-                    out.tdata[i][15:0] == expected_q(in.tdata[0][4*i +: 4]))
+            $display("qam_re[%0d]=%0d qam_im[%0d]=%0d", i, out.tdata[i][15:0], i, out.tdata[i][31:16]);
+            assert (out.tdata[i][15:0] == expected_i(in.tdata[0][4*i +: 4]) &&
+                    out.tdata[i][31:16] == expected_q(in.tdata[0][4*i +: 4]))
                 else $error("Error dla symbolu %0d: qam_re=%0d qam_im=%0d",
-                            i, out.tdata[i][31:16], out.tdata[i][15:0]);
+                            i, out.tdata[i][15:0], out.tdata[i][31:16]);
         end
 
         out.tready=1;

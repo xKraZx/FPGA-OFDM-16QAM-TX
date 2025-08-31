@@ -90,7 +90,7 @@ module ifft_wrapper_tb;
       for (i = 0; i < 64; i++) begin
         re = i;      
         im = -i;      
-        frame_mem[i] = {re[15:0], im[15:0]};
+        frame_mem[i] = {im[15:0], re[15:0]};
       end
     end
   endtask
