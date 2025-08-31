@@ -43,10 +43,10 @@ module ifft_frame_builder #(
             lfsr <= 7'b1111111;
         end else begin
             lfsr <= {lfsr[5:0], lfsr[6] ^ lfsr[5]};
-            pilots_re[0] <= lfsr[0] ? 16'sd1 : -16'sd1;
-            pilots_re[1] <= lfsr[1] ? 16'sd1 : -16'sd1;
-            pilots_re[2] <= lfsr[2] ? 16'sd1 : -16'sd1;
-            pilots_re[3] <= lfsr[3] ? 16'sd1 : -16'sd1;
+            pilots_re[0] <= lfsr[0] ? 16'sd32767 : -16'sd32767;
+            pilots_re[1] <= lfsr[1] ? 16'sd32767 : -16'sd32767;
+            pilots_re[2] <= lfsr[2] ? 16'sd32767 : -16'sd32767;
+            pilots_re[3] <= lfsr[3] ? 16'sd32767 : -16'sd32767;
         end
     end
 
@@ -86,10 +86,10 @@ module ifft_frame_builder #(
                         frame_nxt[DATA_IDX[IDX_ctr]] = in.tdata[IDX_ctr];
                     end
 
-                    frame_nxt[PILOT_IDX[0]] = {pilots_re[0], pilots_im};
-                    frame_nxt[PILOT_IDX[1]] = {pilots_re[1], pilots_im};
-                    frame_nxt[PILOT_IDX[2]] = {pilots_re[2], pilots_im};
-                    frame_nxt[PILOT_IDX[3]] = {pilots_re[3], pilots_im};
+                    frame_nxt[PILOT_IDX[0]] = {pilots_im, pilots_re[0]};
+                    frame_nxt[PILOT_IDX[1]] = {pilots_im, pilots_re[1]};
+                    frame_nxt[PILOT_IDX[2]] = {pilots_im, pilots_re[2]};
+                    frame_nxt[PILOT_IDX[3]] = {pilots_im, pilots_re[3]};
 
                     symbols_ready_nxt = 1'b0;
                     state_nxt = BUSY;
