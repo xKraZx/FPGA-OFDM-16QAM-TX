@@ -8,9 +8,8 @@ module ofdm_module_tb;
     logic         rst;
 
     axi4stream_if #(.DATA_WIDTH(192)) in();
+    re_im_data_if #(.DATA_WIDTH(16))  out();
 
-    logic [15:0]  module_re_out;
-    logic [15:0]  module_im_out;
     logic         sig_trigger;
     logic         ifft_debug;
 
@@ -33,8 +32,7 @@ module ofdm_module_tb;
     
         .in(in),
     
-        .module_re_out(module_re_out),
-        .module_im_out(module_im_out),
+        .out(out),
         .module_data_valid_out(sig_trigger),
 
         .ifft_overflow(ifft_debug)
@@ -81,7 +79,7 @@ module ofdm_module_tb;
 
     initial begin
         $monitor($time, ": data_re=%h, data_im=%h",
-                    module_re_out, module_im_out);
+                    out.data_re, out.data_im);
     end
 
 endmodule

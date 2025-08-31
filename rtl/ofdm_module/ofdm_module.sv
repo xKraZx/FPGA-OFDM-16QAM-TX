@@ -6,9 +6,8 @@ module ofdm_module
     input  logic         rst,
 
     axi4stream_if.slave    in,
+    re_im_data_if.out_if   out,
 
-    output logic [15:0]  module_re_out,
-    output logic [15:0]  module_im_out,
     output logic         module_data_valid_out,
     output logic         ifft_overflow
 );
@@ -80,8 +79,7 @@ splitter splitter_inst
     .clk(clk_20Mhz),
     .rst(rst),
     .in(afifo2splitter),
-    .data_re(module_re_out),
-    .data_im(module_im_out),
+    .out(out),
     .data_valid(module_data_valid_out)
 );
     
