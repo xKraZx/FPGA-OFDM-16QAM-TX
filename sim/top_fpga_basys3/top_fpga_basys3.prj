@@ -12,6 +12,7 @@ sv work     ../../rtl/data_receiver_module/data_receiver_module.sv \
             ../../rtl/dac_scaler.sv \
             ../../rtl/loopback_module/byte_streamer.sv \
             ../../rtl/loopback_module/loopback_module.sv \
+            ../../rtl/shared/axi4stream_if.sv \
             ../../fpga/rtl/top_fpga_basys3.sv \
             top_fpga_basys3_tb.sv
 
