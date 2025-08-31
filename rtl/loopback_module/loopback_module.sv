@@ -15,7 +15,7 @@ module loopback_module
 );
 
     localparam OVERSAMPLING = 16;
-    localparam DVSR = 11; // CLK_FREQ / (BAUD_RATE * OVERSAMPLING)
+    localparam DVSR = (CLK_FREQ + BAUD_RATE * OVERSAMPLING / 2) / (BAUD_RATE * OVERSAMPLING); // zaokraglenie, dla 20 MHz i 115200 = 11
 
     axi4stream_if #(.DATA_WIDTH(8)) streamer2uart_wrapper();
 
