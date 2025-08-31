@@ -10,9 +10,7 @@ module byte_streamer #(
     input  logic                 data_in_valid,
     input  logic [8*NBYTES_IN-1:0] data_in,
 
-    output logic                 data_out_valid,
-    input  logic                 data_out_ready,
-    output logic [7:0]           data_out
+    axi4stream_if.master         out
 );
 
     logic [7:0] buffer [0:BUFFER_SIZE-1];
@@ -41,7 +39,7 @@ module byte_streamer #(
                 end
             end
 
-            if (reading_flag && data_out_ready) begin
+            if (reading_flag && out.tready) begin
                 r_ptr <= r_ptr + 1;
                 if (r_ptr == BUFFER_SIZE-1)
                     reading_flag <= 0;
@@ -49,7 +47,7 @@ module byte_streamer #(
         end
     end
 
-    assign data_out       = reading_flag ? buffer[r_ptr] : 0;
-    assign data_out_valid = reading_flag;
+    assign out.tdata[0] = reading_flag ? buffer[r_ptr] : 0;
+    assign out.tvalid = reading_flag;
 
 endmodule
