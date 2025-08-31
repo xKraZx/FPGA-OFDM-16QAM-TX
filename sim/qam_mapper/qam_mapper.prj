@@ -1,6 +1,7 @@
 
 sv work ../../rtl/ofdm_module/qam_mapper.sv \
 		../../rtl/ofdm_module/qam.sv \
+        ../../rtl/shared/axi4stream_if.sv \
         qam_mapper_tb.sv
 
 verilog work ../common/glbl.v

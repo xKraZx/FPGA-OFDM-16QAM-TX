@@ -6,6 +6,7 @@ sv work ../../rtl/ofdm_module/qam.sv \
         ../../rtl/ofdm_module/ifft_wrapper.sv \
         ../../rtl/ofdm_module/splitter.sv \
         ../../rtl/ofdm_module/ofdm_module.sv \
+        ../../rtl/shared/axi4stream_if.sv \
         ofdm_module_tb.sv
 
 verilog work ../common/glbl.v \

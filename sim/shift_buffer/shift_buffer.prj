@@ -1,5 +1,6 @@
 
 sv work ../../rtl/data_receiver_module/shift_buffer.sv \
+        ../../rtl/shared/axi4stream_if.sv \
         shift_buffer_tb.sv
 
 verilog work ../common/glbl.v

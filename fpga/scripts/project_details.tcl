@@ -31,6 +31,7 @@ set xdc_files {
 
 # Specify SystemVerilog design files location   -- EDIT
 set sv_files {
+	../rtl/shared/axi4stream_if.sv
     ../rtl/data_receiver_module/data_receiver_module.sv
 	../rtl/data_receiver_module/shift_buffer.sv
     ../rtl/data_receiver_module/uart_rx_handler.sv

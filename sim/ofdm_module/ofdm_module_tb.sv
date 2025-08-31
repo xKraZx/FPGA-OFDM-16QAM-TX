@@ -6,9 +6,7 @@ module ofdm_module_tb;
     logic         clk_20Mhz;
     logic         rst;
 
-    logic [191:0]   module_data_in;
-    logic         module_data_valid_in;
-    logic         module_data_ready_out;
+    axi4stream_if #(.DATA_WIDTH(192)) in();
 
     logic [15:0]  module_re_out;
     logic [15:0]  module_im_out;
@@ -32,9 +30,7 @@ module ofdm_module_tb;
         .clk_20Mhz(clk_20Mhz),
         .rst(rst),
     
-        .module_data_in(module_data_in),
-        .module_data_valid_in(module_data_valid_in),
-        .module_data_ready_out(module_data_ready_out),
+        .in(in),
     
         .module_re_out(module_re_out),
         .module_im_out(module_im_out),
@@ -49,43 +45,39 @@ module ofdm_module_tb;
         8'h48, 8'h47, 8'h46, 8'h45, 8'h44, 8'h43, 8'h42, 8'h41
     };
 
-    property no_overflow;
-        @(posedge clk_20Mhz) ifft_debug == 0;
+    property overflow;
+        @(posedge clk_100Mhz) ifft_debug == 0;
     endproperty
     
-    // Sprawdzenie asercji
-    assert property (no_overflow)
+    assert property (overflow)
         else $error("Overflow!");
     
 
     initial begin
         $display("Start testu OFDM");
         rst = 1;
-        module_data_in = '0;
-        module_data_valid_in = 0;
+        in.tdata[0] = 0;
+        in.tvalid = 0;
         #(2*CLK_PERIOD_100);
 
-        for (int i = 0; i < 24; i++) begin
-            module_data_in[8*i +: 8] = test_data[i];
-        end
+        in.tdata[0] = test_data;
         
         rst = 0;
 
         $display("Czekanie na ofdm");
-        wait(module_data_ready_out == 1);
+        wait(in.tready == 1);
 
         $display("Wprowadzenie danych");
-        module_data_valid_in=1;
+        in.tvalid=1;
         @(posedge clk_100Mhz);
         #CLK_PERIOD_100;
-        module_data_valid_in=0;
+        in.tvalid=0;
 
         wait(sig_trigger);
         #(82 * CLK_PERIOD_20);
         $finish;
     end
 
-    // Monitor
     initial begin
         $monitor($time, ": data_re=%h, data_im=%h",
                     module_re_out, module_im_out);

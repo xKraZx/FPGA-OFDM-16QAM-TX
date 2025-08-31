@@ -1,5 +1,6 @@
 
 sv work ../../rtl/ofdm_module/ifft_wrapper.sv \
+        ../../rtl/shared/axi4stream_if.sv \
         ifft_wrapper_tb.sv
 
 verilog work ../common/glbl.v \

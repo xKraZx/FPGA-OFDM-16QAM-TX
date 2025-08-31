@@ -6,18 +6,15 @@ module byte_streamer_tb;
     logic rst;
     logic data_in_valid;
     logic [15:0] data_in;
-    logic data_out_valid;
-    logic data_out_ready;
-    logic [7:0] data_out;
+
+    axi4stream #(.DATA_WIDTH(8)) out();
 
     byte_streamer #(.NBYTES_IN(2), .NWORDS(3)) dut (
         .clk(clk),
         .rst(rst),
         .data_in_valid(data_in_valid),
         .data_in(data_in),
-        .data_out_valid(data_out_valid),
-        .data_out_ready(data_out_ready),
-        .data_out(data_out)
+        .out(out)
     );
 
     initial clk = 0;
@@ -28,7 +25,7 @@ module byte_streamer_tb;
         rst = 1;
         data_in_valid = 0;
         data_in = 16'h0000;
-        data_out_ready = 1;
+        out.tready = 1;
 
         #200;
         rst = 0;
@@ -50,8 +47,8 @@ module byte_streamer_tb;
     end
 
     always_ff @(posedge clk) begin
-        if (data_out_valid && data_out_ready) begin
-            $display("[%0t] data_out = %02h", $time, data_out);
+        if (out.tdata[0] && out.tready) begin
+            $display("[%0t] Wyjsciowy tdata = %02h", $time, out.tdata);
         end
     end
 

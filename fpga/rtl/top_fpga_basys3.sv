@@ -12,8 +12,10 @@ module top_fpga_basys3
     output logic          Sig_Trigger
 );
 
-    logic [23:0][7:0] data;
-    logic             data_valid, data_ready, data_trigger;
+    axi4stream_if #(.DATA_WIDTH(192)) receiver2ofdm();
+
+    logic data_trigger;
+    
     logic [15:0]      re_data, im_data;
     logic [7:0]       dac_re_data, dac_im_data;
 
@@ -47,9 +49,7 @@ data_receiver_u
     .clk(clk_100Mhz),
     .rst(rst),
     .rx(uart_rx),
-    .module_data_out(data),
-    .module_data_ready_in(data_ready),
-    .module_data_valid_out(data_valid)
+    .out(receiver2ofdm)
 );
 
 ofdm_module ofdm_u
@@ -57,9 +57,7 @@ ofdm_module ofdm_u
     .clk_100Mhz(clk_100Mhz),
     .clk_20Mhz(clk_20Mhz),
     .rst(rst),
-    .module_data_in(data),
-    .module_data_valid_in(data_valid),
-    .module_data_ready_out(data_ready),
+    .in(receiver2ofdm),
     .module_re_out(re_data),
     .module_im_out(im_data),
     .module_data_valid_out(data_trigger),

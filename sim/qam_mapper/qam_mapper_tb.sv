@@ -1,4 +1,3 @@
-`timescale 1ns / 1ps
 
 `timescale 1ns / 1ps
 
@@ -55,7 +54,6 @@ function automatic signed [15:0] expected_q(input [3:0] sym);
 endfunction
 
 
-
 module qam_mapper_tb;
 
     localparam CLK_PERIOD = 10;
@@ -63,14 +61,8 @@ module qam_mapper_tb;
     logic clk;
     logic rst;
 
-    logic [191:0]   data_to_map;
-    logic         data_valid;
-    logic         data_ready; 
-
-    logic signed [15:0]  qam_re [0:47];
-    logic signed [15:0]  qam_im [0:47];
-    logic         symbols_valid;
-    logic         symbols_ready;
+    axi4stream_if #(.DATA_WIDTH(192)) in();
+    axi4stream_if #(.DATA_WIDTH(32), .DATA_DEPTH(48)) out();
 
     initial clk = 0;
     always #(CLK_PERIOD/2) clk = ~clk;
@@ -78,54 +70,52 @@ module qam_mapper_tb;
     qam_mapper dut (
         .clk(clk),
         .rst(rst),
-        .data_to_map_in_l(data_to_map),
-        .data_valid_in_l(data_valid),
-        .data_ready_out_l(data_ready), 
-    
-        .qam_re_out_r(qam_re),
-        .qam_im_out_r(qam_im),
-        .symbols_valid_out_r(symbols_valid),
-        .symbols_ready_in_r(symbols_ready)
+        .in(in),
+        .out(out)
     );
 
-    reg [31:0] i;
+    logic [31:0] i;
+
+    logic [23:0][7:0] test_data = {
+        8'h58, 8'h57, 8'h56, 8'h55, 8'h54, 8'h53, 8'h52, 8'h51,
+        8'h50, 8'h4F, 8'h4E, 8'h4D, 8'h4C, 8'h4B, 8'h4A, 8'h49,
+        8'h48, 8'h47, 8'h46, 8'h45, 8'h44, 8'h43, 8'h42, 8'h41
+    };
 
     initial begin
         $display("Start testu QAM_MAPPER");
         rst = 1;
-        data_to_map = '0;
-        data_valid = 0;
-        symbols_ready = 0;
+        in.tdata[0] = 0;
+        in.tvalid = 0;
+        out.tready = 0;
         #(2*CLK_PERIOD);
         rst = 0;
 
-        for (i = 0; i < 24; i++) begin
-            data_to_map[8*i +: 8] = 8'h46;
-        end
+        in.tdata[0] = test_data;
 
         $display("Czekanie na qam_mapper");
-        wait(data_ready == 1);
+        wait(in.tready == 1);
 
         $display("Wprowadzenie danych");
-        data_valid=1;
+        in.tvalid=1;
         @(posedge clk);
         #CLK_PERIOD;
-        data_valid=0;
+        in.tvalid=0;
 
         $display("Oczekiwanie na symbole");
-        wait(symbols_valid == 1);
+        wait(out.tvalid == 1);
 
         for (i = 0; i < 48; i++) begin
-            $display("qam_re[%0d]=%0d qam_im[%0d]=%0d", i, qam_re[i], i, qam_im[i]);
-            assert (qam_re[i] == expected_i(data_to_map[4*i +: 4]) &&
-                    qam_im[i] == expected_q(data_to_map[4*i +: 4]))
+            $display("qam_re[%0d]=%0d qam_im[%0d]=%0d", i, out.tdata[i][31:16], i, out.tdata[i][15:0]);
+            assert (out.tdata[i][31:16] == expected_i(in.tdata[0][4*i +: 4]) &&
+                    out.tdata[i][15:0] == expected_q(in.tdata[0][4*i +: 4]))
                 else $error("Error dla symbolu %0d: qam_re=%0d qam_im=%0d",
-                            i, qam_re[i], qam_im[i]);
+                            i, out.tdata[i][31:16], out.tdata[i][15:0]);
         end
 
-        symbols_ready=1;
+        out.tready=1;
         @(posedge clk);
-        symbols_ready=0;
+        out.tready=0;
     
         #(20*CLK_PERIOD);
         $display("Koniec testu QAM_MAPPER");

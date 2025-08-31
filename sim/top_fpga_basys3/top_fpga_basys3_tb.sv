@@ -69,13 +69,12 @@ module top_fpga_basys3_tb;
 
         for (int i = 0; i <= 23; i++) begin
             $display("Sending: 0x%0h", send_data[i]);
-            uart_send_byte(8'hFF);
+            uart_send_byte(send_data[i]);
             #(BIT_PERIOD);
         end
 
         #(82*CLK_PERIOD_20MHz);
-        //$finish;
-        $stop;
+        $finish;
 
     end
 
