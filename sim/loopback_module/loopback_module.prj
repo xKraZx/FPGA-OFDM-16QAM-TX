@@ -1,6 +1,7 @@
 
 sv work ../../rtl/loopback_module/byte_streamer.sv \
         ../../rtl/loopback_module/loopback_module.sv \
+        ../../rtl/shared/axi4stream_if.sv \
         loopback_module_tb.sv
 
 verilog work ../common/glbl.v \

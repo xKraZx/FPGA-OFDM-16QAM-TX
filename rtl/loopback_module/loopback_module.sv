@@ -17,10 +17,10 @@ module loopback_module
     localparam OVERSAMPLING = 16;
     localparam DVSR = 11; // CLK_FREQ / (BAUD_RATE * OVERSAMPLING)
 
-    logic byte_valid, byte_ready, tx_full;
-    logic [7:0] s_byte;
+    axi4stream_if #(.DATA_WIDTH(8)) streamer2uart_wrapper();
 
-    assign byte_ready = !tx_full;
+
+    assign streamer2uart_wrapper.tready = !tx_full;
 
     byte_streamer #(
         .NBYTES_IN(NBYTES_IN),
@@ -30,9 +30,7 @@ module loopback_module
         .rst(rst),
         .data_in(data),
         .data_in_valid(valid),
-        .data_out(s_byte),
-        .data_out_ready(byte_ready),
-        .data_out_valid(byte_valid)
+        .out(streamer2uart_wrapper)
     );
 
     uart_tx_wrapper #(
@@ -45,8 +43,8 @@ module loopback_module
         .clk(clk),
         .reset(rst),
         .tx(tx),
-        .wr_uart(byte_valid),
-        .w_data(s_byte),    
+        .wr_uart(streamer2uart_wrapper.tvalid),
+        .w_data(streamer2uart_wrapper.tdata[0]),
         .tx_full(tx_full)
     );
 
