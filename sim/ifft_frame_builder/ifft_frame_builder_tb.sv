@@ -2,46 +2,35 @@
 
 module ifft_frame_builder_tb;
 
-  localparam CLK_PERIOD = 10;
-  localparam int N_SYMS       = 48;     
-  localparam int N_POINTS     = 64;
-  localparam int NUM_FRAMES   = 10;
-  localparam int TIMEOUT_CYC  = 1000;
+  localparam CLK_PERIOD     = 10;
+  localparam RES            = 16;
+  localparam N_DATA         = 48;
+  localparam N_GUARDS       = 12;
+  localparam N_PILOTS       = 4;
+  localparam N_SUBCARRIERS  = 64;
+  localparam NUM_FRAMES     = 10;
+  localparam TIMEOUT_CYC    = 1000;
 
   logic clk;
   logic rst;
 
-  logic signed [15:0] qam_re_in_l [0:N_SYMS-1];
-  logic signed [15:0] qam_im_in_l [0:N_SYMS-1];
-
-  logic symbols_valid_in_l;
-  logic symbols_ready_out_l;
-
-  logic [31:0] frame_out_r [0:N_POINTS-1];
-  logic        frame_valid_out_r;
-  logic        frame_ready_in_r;
+  axi4stream_if #(.DATA_WIDTH(32), .DATA_DEPTH(48)) in();
+  axi4stream_if #(.DATA_WIDTH(32), .DATA_DEPTH(64)) out();
 
   initial clk = 1'b0;
   always #(CLK_PERIOD/2) clk = ~clk;
 
   ifft_frame_builder dut (
-    .clk                 (clk),
-    .rst                 (rst),
-    .qam_re_in_l         (qam_re_in_l),
-    .qam_im_in_l         (qam_im_in_l),
-    .symbols_valid_in_l  (symbols_valid_in_l),
-    .symbols_ready_out_l (symbols_ready_out_l),
-    .frame_out_r         (frame_out_r),
-    .frame_valid_out_r   (frame_valid_out_r),
-    .frame_ready_in_r    (frame_ready_in_r)
+    .clk   (clk),
+    .rst   (rst),
+    .in    (in),
+    .out   (out)
   );
 
-  localparam int N_GUARDS = 12;
   localparam int GUARD_NULL_IDX [0:N_GUARDS-1] = '{
      32, 33, 34, 35, 36, 37,   0, 27, 28, 29, 30, 31
   };
 
-  localparam int N_PILOTS = 4;
   localparam int PILOT_IDX [0:N_PILOTS-1] = '{
      43, 57, 7, 21
   };
@@ -57,21 +46,21 @@ module ifft_frame_builder_tb;
 
   property p_symbols_to_frame;
     @(posedge clk) disable iff (rst)
-      (symbols_valid_in_l && symbols_ready_out_l) |=> ##[1:TIMEOUT_CYC] frame_valid_out_r;
+      (in.tvalid && in.tready) |=> ##[1:TIMEOUT_CYC] out.tvalid;
   endproperty
   assert property (p_symbols_to_frame)
-    else $fatal(1, "[ASSERT] Brak frame_valid_out_r po valid/ready wejścia (timeout %0d cykli)", TIMEOUT_CYC);
+    else $fatal(1, "[ASSERT] Brak out.tvalid po valid/ready wejścia (timeout %0d cykli)", TIMEOUT_CYC);
 
   generate
     genvar gi;
     for (gi = 0; gi < N_GUARDS; gi++) begin : GUARD_ASSERTS
       property guard_zero_p;
         @(posedge clk) disable iff (rst)
-          frame_valid_out_r |-> (frame_out_r[GUARD_NULL_IDX[gi]] == 32'd0);
+          out.tvalid |-> (out.tdata[GUARD_NULL_IDX[gi]] == {2*RES{1'd0}});
       endproperty
       assert property (guard_zero_p)
         else $error("ASSERT: Guard index %0d ≠ 0! Odczytano 0x%08x",
-                    GUARD_NULL_IDX[gi], frame_out_r[GUARD_NULL_IDX[gi]]);
+                    GUARD_NULL_IDX[gi], out.tdata[GUARD_NULL_IDX[gi]]);
     end
   endgenerate
 
@@ -80,11 +69,11 @@ module ifft_frame_builder_tb;
     for (pi = 0; pi < N_PILOTS; pi++) begin : PILOT_ASSERTS
       property pilot_nonzero_p;
         @(posedge clk) disable iff (rst)
-          frame_valid_out_r |-> (frame_out_r[PILOT_IDX[pi]] !== 32'd0);
+          out.tvalid |-> (out.tdata[PILOT_IDX[pi]] !== {2*RES{1'd0}});
       endproperty
       assert property (pilot_nonzero_p)
         else $warning("ASSERT: Pilot index %0d ma zero (0x%08x)",
-                       PILOT_IDX[pi], frame_out_r[PILOT_IDX[pi]]);
+                       PILOT_IDX[pi], out.tdata[PILOT_IDX[pi]]);
     end
   endgenerate
 
@@ -92,18 +81,18 @@ module ifft_frame_builder_tb;
 
   generate
     genvar di;
-    for (di = 0; di < 48; di++) begin : DATA_ASSERTS
+    for (di = 0; di < N_DATA; di++) begin : DATA_ASSERTS
       property data_map_p;
         @(posedge clk) disable iff (rst)
-          frame_valid_out_r |-> 
-            (frame_out_r[DATA_IDX[di]] == { qam_re_in_l[di][15:0], qam_im_in_l[di][15:0] });
+          out.tvalid |-> 
+            (out.tdata[DATA_IDX[di]] == in.tdata[di]);
       endproperty
       assert property (data_map_p)
         else begin
           error_i = error_i +1;
           $error("ASSERT: DATA idx=%0d (frame[%0d]) nie pasuje! Odczytano=0x%08x, oczekiwano={0x%04x,0x%04x}",
-                    di, DATA_IDX[di], frame_out_r[DATA_IDX[di]],
-                    qam_re_in_l[di], qam_im_in_l[di]);
+                    di, DATA_IDX[di], out.tdata[DATA_IDX[di]],
+                    in.tdata[di][2*RES-1:RES], in.tdata[di][RES-1:0]);
         end
     end
   endgenerate
@@ -120,39 +109,38 @@ module ifft_frame_builder_tb;
 
     begin
       $display("Frame: %d", frame_no);
-      for (i = 0; i < N_SYMS; i++) begin
-        qam_re_in_l[i] = $urandom;
-        qam_im_in_l[i] = $urandom;
+      for (i = 0; i < N_DATA; i++) begin
+        in.tdata[i] = $urandom;
       end
 
-      symbols_valid_in_l = 1'b1;
+      in.tvalid = 1'b1;
       @(posedge clk);
       t=0;
-      while (symbols_ready_out_l) begin
+      while (in.tready) begin
         @(posedge clk);
         t = t+1;
         if (t > TIMEOUT_CYC) begin
-          $fatal(1, "[TIMEOUT] Brak symbols_ready_out_l przez %0d cykli", TIMEOUT_CYC);
+          $fatal(1, "[TIMEOUT] Brak wejsciowego tready przez %0d cykli", TIMEOUT_CYC);
         end
       end
       @(posedge clk);  
-      symbols_valid_in_l = 1'b0;
+      in.tvalid = 1'b0;
 
       t = 0;
-      while (!frame_valid_out_r) begin
+      while (!out.tvalid) begin
         @(posedge clk);
         t = t + 1;
         if (t > TIMEOUT_CYC) begin
-          $fatal(1, "[TIMEOUT] Brak frame_valid_out_r przez %0d cykli po valid/ready wejścia", TIMEOUT_CYC);
+          $fatal(1, "[TIMEOUT] Brak wyjsciowego tvalid przez %0d cykli po valid/ready wejścia", TIMEOUT_CYC);
         end
       end
 
-      if (!frame_valid_out_r)
-        $fatal(1, "[ASSERT] frame_ready_in_r nie może być 1 gdy frame_valid_out_r=0");
+      if (!out.tvalid)
+        $fatal(1, "[ASSERT] out.tready nie może być 1 gdy out.tvalid=0");
 
-      frame_ready_in_r = 1'b1;
+      out.tready = 1'b1;
       @(posedge clk);
-      frame_ready_in_r = 1'b0;
+      out.tready = 1'b0;
     end
   endtask
   
@@ -163,8 +151,8 @@ module ifft_frame_builder_tb;
     $display("Start: ifft_frame_builder_tb");
 
     rst = 1'b1;
-    symbols_valid_in_l = 1'b0;
-    frame_ready_in_r   = 1'b0;
+    in.tvalid = 1'b0;
+    out.tready   = 1'b0;
 
     repeat (10) @(posedge clk);
     rst = 1'b0;

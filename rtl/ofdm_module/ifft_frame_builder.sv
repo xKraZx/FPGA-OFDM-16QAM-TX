@@ -5,14 +5,8 @@ module ifft_frame_builder #(
     input  logic        clk,
     input  logic        rst,
 
-    input  logic signed [RES-1:0] qam_re_in_l [0:47],   
-    input  logic signed [RES-1:0] qam_im_in_l [0:47],
-    input  logic        symbols_valid_in_l,
-    output logic        symbols_ready_out_l,
-
-    output logic [(RES * 2)-1:0] frame_out_r [0:63],
-    output logic        frame_valid_out_r, 
-    input  logic        frame_ready_in_r 
+    axi4stream_if.slave in,
+    axi4stream_if.master out
 );
 
     localparam int DATA_IDX [0:47] = '{
@@ -56,7 +50,6 @@ module ifft_frame_builder #(
         end
     end
 
-    // FSM
     typedef enum logic [1:0] {IDLE, BUSY} state_t;
     state_t state, state_nxt;
 
@@ -65,33 +58,32 @@ module ifft_frame_builder #(
     always_ff @(posedge clk) begin
         if (rst) begin
             state     <= IDLE;
-            frame_valid_out_r <= 0;
-            symbols_ready_out_l <= 0;
+            out.tvalid <= 0;
+            in.tready <= 0;
             for (i = 0; i < 12; i=i+1) begin
-                frame_out_r[GUARD_NULL_IDX[i]] <= 0;
+                out.tdata[GUARD_NULL_IDX[i]] <= 0;
             end
-            //frame_out_r <= '{default:0};
         end else begin
             state <= state_nxt;
-            frame_valid_out_r <= frame_valid_nxt;
-            symbols_ready_out_l <= symbols_ready_nxt;
-            frame_out_r <= frame_nxt;
+            out.tvalid <= frame_valid_nxt;
+            in.tready <= symbols_ready_nxt;
+            out.tdata <= frame_nxt;
         end
     end
 
     always_comb begin
         frame_valid_nxt = 1'b0;
         symbols_ready_nxt = 1'b0;
-        frame_nxt = frame_out_r;
+        frame_nxt = out.tdata;
         state_nxt = state;
 
         case(state)
             IDLE: begin
                 symbols_ready_nxt = 1'b1;
-                if (symbols_valid_in_l && symbols_ready_out_l) begin
+                if (in.tvalid && in.tready) begin
 
                     for (IDX_ctr = 0; IDX_ctr < 48; IDX_ctr=IDX_ctr+1) begin
-                        frame_nxt[DATA_IDX[IDX_ctr]] = {qam_re_in_l[IDX_ctr], qam_im_in_l[IDX_ctr]};
+                        frame_nxt[DATA_IDX[IDX_ctr]] = in.tdata[IDX_ctr];
                     end
 
                     frame_nxt[PILOT_IDX[0]] = {pilots_re[0], pilots_im};
@@ -106,7 +98,7 @@ module ifft_frame_builder #(
 
             BUSY: begin
                 frame_valid_nxt = 1'b1;
-                if (frame_ready_in_r && frame_valid_out_r) begin
+                if (out.tready && out.tvalid) begin
                     state_nxt = IDLE;
                     frame_valid_nxt = 1'b0;
                     frame_nxt = '{default:0};
