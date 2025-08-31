@@ -1,3 +1,4 @@
+//Krzysztof Waśko i Klaudia Włodarczyk
 module qam #(
     parameter RES = 16
 )(

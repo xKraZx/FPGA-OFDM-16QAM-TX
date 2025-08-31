@@ -1,3 +1,4 @@
+//Krzysztof Waśko, Klaudia Włodarczyk
 module shift_buffer #(
     parameter DATA_COUNT = 24
 )(

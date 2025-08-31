@@ -1,3 +1,4 @@
+//Krzysztof Waśko
 module dac_scaler #(
     RES = 16,
     DAC = 8

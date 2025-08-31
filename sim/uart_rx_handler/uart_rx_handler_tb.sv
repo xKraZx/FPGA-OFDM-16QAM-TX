@@ -1,3 +1,4 @@
+//Krzysztof Waśko
 `timescale 1ns / 1ps
 
 module uart_rx_handler_tb;

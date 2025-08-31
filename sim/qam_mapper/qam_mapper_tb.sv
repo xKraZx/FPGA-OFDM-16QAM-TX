@@ -1,4 +1,4 @@
-
+//Klaudia Włodarczyk
 `timescale 1ns / 1ps
 
 function automatic signed [15:0] expected_i(input [3:0] sym);

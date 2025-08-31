@@ -1,4 +1,4 @@
-
+//Krzysztof Waśko
 module data_receiver_module 
 #(
     parameter CLK_FREQ = 100_000_000,

@@ -1,3 +1,4 @@
+//Krzysztof Waśko
 module uart_rx_handler
 #(
     parameter CLK_FREQ   = 100_000_000,

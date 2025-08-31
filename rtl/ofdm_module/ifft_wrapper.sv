@@ -1,4 +1,4 @@
-
+//Krzysztof Waśko
 module ifft_wrapper #(
     parameter RES = 16
 )(

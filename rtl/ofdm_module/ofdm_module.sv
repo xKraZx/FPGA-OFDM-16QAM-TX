@@ -1,4 +1,4 @@
-
+//Krzysztof Waśko i Klaudia Włodarczyk
 module ofdm_module 
 (
     input  logic         clk_100Mhz,

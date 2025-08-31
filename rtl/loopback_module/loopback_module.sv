@@ -1,4 +1,4 @@
-
+//Krzysztof Waśko
 module loopback_module
 #(
     parameter CLK_FREQ   = 20_000_000,
