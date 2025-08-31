@@ -1,5 +1,6 @@
 
 sv work ../../rtl/ofdm_module/parallel2serial.sv \
+        ../../rtl/shared/axi4stream_if.sv \
         parallel2serial_tb.sv
 
 verilog work ../common/glbl.v
