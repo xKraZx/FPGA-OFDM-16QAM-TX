@@ -5,15 +5,9 @@ module ifft_wrapper #(
     input  logic        clk,
     input  logic        rst,
 
-    input  logic [(2*RES)-1:0] frame_data_in_l,
-    output logic        frame_ready_out_l,
-    input  logic        frame_valid_in_l,
-    input logic         frame_last_in_l,
-
-    output logic [(2*RES)-1:0] ifft_data_out_r,
-    output logic        ifft_valid_out_r,
-    input  logic        ifft_ready_in_r,
-    output logic        ifft_last_out_r,
+    axi4stream_if.slave in,
+    axi4stream_if.master out,
+    
     output logic        ifft_overflow
 );
 
@@ -52,11 +46,11 @@ module ifft_wrapper #(
         m_axis_data_tready = 1'b0;
         rst_2cycles = 1'b1;
 
-        frame_ready_out_l = 1'b0;
+        in.tready = 1'b0;
 
-        ifft_valid_out_r = 1'b0;
-        ifft_data_out_r = 0;
-        ifft_last_out_r = 1'b0;
+        out.tvalid = 1'b0;
+        out.tdata[0] = 0;
+        out.tlast = 1'b0;
 
         case (state)
             RST:
@@ -66,15 +60,15 @@ module ifft_wrapper #(
                 s_axis_config_tdata = {1'b0, SCALE_SCH, FWD_INV, 2'b0, CP_LEN};
             end
             ALLOW_TRANSACTION: begin
-                frame_ready_out_l = s_axis_data_tready;
-                s_axis_data_tvalid = frame_valid_in_l;
-                s_axis_data_tdata = frame_data_in_l;
-                s_axis_data_tlast = frame_last_in_l;
+                in.tready = s_axis_data_tready;
+                s_axis_data_tvalid = in.tvalid;
+                s_axis_data_tdata = in.tdata[0];
+                s_axis_data_tlast = in.tlast;
 
-                ifft_valid_out_r = m_axis_data_tvalid;
-                m_axis_data_tready = ifft_ready_in_r;
-                ifft_data_out_r = m_axis_data_tdata;
-                ifft_last_out_r = m_axis_data_tlast;
+                out.tvalid = m_axis_data_tvalid;
+                m_axis_data_tready = out.tready;
+                out.tdata[0] = m_axis_data_tdata;
+                out.tlast = m_axis_data_tlast;
             end
         endcase
     end
