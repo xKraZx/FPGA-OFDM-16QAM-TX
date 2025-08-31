@@ -13,11 +13,10 @@ module top_fpga_basys3
 );
 
     axi4stream_if #(.DATA_WIDTH(192)) receiver2ofdm();
+    re_im_data_if #(.DATA_WIDTH(16))  re_im_raw();
+    re_im_data_if #(.DATA_WIDTH(8))  re_im_scaled();
 
     logic data_trigger;
-    
-    logic [15:0]      re_data, im_data;
-    logic [7:0]       dac_re_data, dac_im_data;
 
     logic rst, uart_rx, uart_tx, locked;
     logic clk_100Mhz, clk_20Mhz;
@@ -26,8 +25,8 @@ module top_fpga_basys3
     assign uart_rx = RsRx;
     assign RsTx = uart_tx;
 
-    assign JB_8bit_DAC_re = dac_re_data;
-    assign JC_8bit_DAC_im = dac_im_data;
+    assign JB_8bit_DAC_re = re_im_scaled.data_re;
+    assign JC_8bit_DAC_im = re_im_scaled.data_im;
     assign Sig_Trigger = data_trigger;
 
 
@@ -58,25 +57,22 @@ ofdm_module ofdm_u
     .clk_20Mhz(clk_20Mhz),
     .rst(rst),
     .in(receiver2ofdm),
-    .module_re_out(re_data),
-    .module_im_out(im_data),
+    .out(re_im_raw),
     .module_data_valid_out(data_trigger),
     .ifft_overflow()
 );
 
 dac_scaler scaler_inst
 (
-    .re_data_in(re_data),
-    .im_data_in(im_data),
-    .dac_re_data_out(dac_re_data),
-    .dac_im_data_out(dac_im_data)
+    .in(re_im_raw),
+    .out(re_im_scaled)
 );
 
 loopback_module loopback_inst
 (
     .clk(clk_20Mhz),
     .rst(rst),
-    .data({dac_re_data, dac_im_data}),
+    .data({re_im_scaled.data_re, re_im_scaled.data_im}),
     .valid(data_trigger),
     .tx(uart_tx)
 );

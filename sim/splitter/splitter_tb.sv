@@ -5,16 +5,14 @@ module splitter_tb;
     logic rst;
 
     axi4stream_if #(.DATA_WIDTH(32))  in();
-    logic [15:0] data_re;
-    logic [15:0] data_im;
+    re_im_data_if #(.DATA_WIDTH(16))  out();
 
 
     splitter dut (
         .clk(clk),
         .rst(rst),
         .in(in),
-        .data_re(data_re),
-        .data_im(data_im)
+        .out(out)
     );
 
     localparam CLK_PERIOD = 10;
@@ -57,8 +55,8 @@ module splitter_tb;
     end
 
     initial begin
-        $monitor($time, ": rst=%0b, tvalid=%0b, tdata=%h, data_re=%h, data_im=%h",
-                 rst, in.tvalid, in.tdata[0], data_re, data_im);
+        $monitor($time, ": rst=%0b, tvalid=%0b, tdata=%h, out.data_re=%h, out.data_im=%h",
+                 rst, in.tvalid, in.tdata[0], out.data_re, out.data_im);
     end
 
 endmodule

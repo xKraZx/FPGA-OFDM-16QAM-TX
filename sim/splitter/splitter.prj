@@ -1,5 +1,6 @@
 sv work ../../rtl/ofdm_module/splitter.sv \
         ../../rtl/shared/axi4stream_if.sv \
+        ../../rtl/shared/re_im_data_if.sv \
         splitter_tb.sv
 
 verilog work ../common/glbl.v
