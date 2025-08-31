@@ -1,4 +1,4 @@
-
+//Krzysztof Waśko
 module byte_streamer #(
     parameter int NBYTES_IN   = 2,
     parameter int NWORDS      = 80,

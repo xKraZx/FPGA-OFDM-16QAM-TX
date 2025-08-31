@@ -1,3 +1,4 @@
+//Krzysztof Waśko
 module parallel2serial #(
     parameter N = 64,
     parameter W = 32

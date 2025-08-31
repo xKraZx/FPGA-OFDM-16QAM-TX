@@ -1,3 +1,4 @@
+//Krzysztof Waśko
 module splitter #(
     RES = 16
 )(
