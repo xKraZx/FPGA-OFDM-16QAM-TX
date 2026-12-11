@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 560" width="1100" height="560" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <title>data_receiver_module i loopback_module: odbiór i odsyłanie danych przez UART</title>
+  <style>
+    .t{font-weight:600;font-size:18px;fill:#0f172a}
+    .n{font-family:SFMono-Regular,Menlo,Consolas,monospace;font-weight:700;font-size:13px;fill:#0f172a}
+    .n2{font-family:SFMono-Regular,Menlo,Consolas,monospace;font-weight:700;font-size:12px;fill:#0f172a}
+    .d{font-size:12px;fill:#334155}
+    .s{font-size:11px;fill:#475569}
+    .m{font-family:SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;fill:#0f172a}
+    .c1{font-weight:600;font-size:12px;fill:#1d4f91}
+    .c2{font-weight:600;font-size:12px;fill:#9a4a00}
+    .thick{stroke:#1e293b;stroke-width:2.6;fill:none}
+    .thin{stroke:#1e293b;stroke-width:1.4;fill:none}
+    .blk{fill:#fff;stroke:#334155;stroke-width:1.5}
+    .sub{fill:#f8fafc;stroke:#64748b;stroke-width:1.2}
+  </style>
+  <defs>
+    <marker id="ak" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1e293b"/></marker>
+    <marker id="an" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1e293b"/></marker>
+  </defs>
+
+  <rect x="0" y="0" width="1100" height="560" rx="12" fill="#ffffff"/>
+  <text class="t" x="24" y="36">Moduły UART: odbiór danych i odsyłanie próbek</text>
+
+  <!-- ===== data_receiver_module ===== -->
+  <rect x="60" y="56" width="980" height="204" rx="8" fill="#e6f0fb" stroke="#334155" stroke-width="1.5"/>
+  <text class="n" x="76" y="80">data_receiver_module</text>
+  <text class="c1" x="1027" y="80" text-anchor="end">domena clk_100Mhz, 115200 bodów</text>
+
+  <path class="thin" d="M60,185 H190" marker-end="url(#an)"/>
+  <text class="m" x="112" y="177" text-anchor="middle">rx</text>
+  <text class="s" x="112" y="201" text-anchor="middle">← RsRx</text>
+
+  <rect class="blk" x="160" y="98" width="480" height="146" rx="6"/>
+  <text class="n2" x="174" y="117">uart_rx_handler</text>
+
+  <rect class="sub" x="190" y="130" width="235" height="104" rx="5"/>
+  <text class="n2" x="204" y="150">uart_rx_wrapper</text>
+  <text class="d" x="204" y="171">mod_m_counter: dzielnik 54</text>
+  <text class="d" x="204" y="189">uart_rx: nadpróbkowanie 16×</text>
+  <text class="d" x="204" y="207">fifo: 32 bajty</text>
+
+  <path class="thin" d="M425,185 H505" marker-end="url(#an)"/>
+  <text class="m" x="465" y="177" text-anchor="middle">r_data</text>
+  <text class="s" x="465" y="201" text-anchor="middle">8 b</text>
+
+  <rect class="sub" x="505" y="150" width="115" height="70" rx="5"/>
+  <text class="n2" x="562" y="178" text-anchor="middle">FSM</text>
+  <text class="s" x="562" y="197" text-anchor="middle">odczyt z FIFO</text>
+
+  <path class="thick" d="M620,185 H760" marker-end="url(#ak)"/>
+  <text class="s" x="700" y="177" text-anchor="middle">8 b</text>
+  <text class="s" x="700" y="201" text-anchor="middle">bajt po bajcie</text>
+
+  <rect class="blk" x="760" y="140" width="160" height="90" rx="6"/>
+  <text class="n" x="840" y="171" text-anchor="middle">shift_buffer</text>
+  <text class="d" x="840" y="192" text-anchor="middle">składa 24 bajty</text>
+  <text class="d" x="840" y="210" text-anchor="middle">w ramkę 192 b</text>
+
+  <path class="thick" d="M920,185 H1040" marker-end="url(#ak)"/>
+  <text class="m" x="980" y="177" text-anchor="middle">out</text>
+  <text class="s" x="980" y="201" text-anchor="middle">192 b</text>
+
+  <!-- ===== loopback_module ===== -->
+  <rect x="60" y="290" width="980" height="214" rx="8" fill="#fdeedd" stroke="#334155" stroke-width="1.5"/>
+  <text class="n" x="76" y="314">loopback_module</text>
+  <text class="c2" x="1027" y="314" text-anchor="end">domena clk_20Mhz, 115200 bodów</text>
+
+  <path class="thin" d="M60,380 H190" marker-end="url(#an)"/>
+  <text class="m" x="125" y="372" text-anchor="middle">data</text>
+  <text class="s" x="125" y="396" text-anchor="middle">{Re, Im} 16 b</text>
+  <path class="thin" d="M60,445 H190" marker-end="url(#an)"/>
+  <text class="m" x="125" y="437" text-anchor="middle">valid</text>
+  <text class="s" x="125" y="461" text-anchor="middle">← data_valid</text>
+
+  <rect class="blk" x="190" y="345" width="240" height="130" rx="6"/>
+  <text class="n" x="310" y="378" text-anchor="middle">byte_streamer</text>
+  <text class="d" x="310" y="401" text-anchor="middle">bufor: 80 próbek × 16 b</text>
+  <text class="d" x="310" y="420" text-anchor="middle">→ 160 bajtów:</text>
+  <text class="d" x="310" y="438" text-anchor="middle">Re, Im, Re, Im, …</text>
+
+  <path class="thick" d="M430,410 H590" marker-end="url(#ak)"/>
+  <text class="s" x="510" y="402" text-anchor="middle">8 b</text>
+  <text class="m" x="510" y="428" text-anchor="middle">tready = !tx_full</text>
+
+  <rect class="blk" x="590" y="345" width="270" height="130" rx="6"/>
+  <text class="n" x="725" y="378" text-anchor="middle">uart_tx_wrapper</text>
+  <text class="d" x="725" y="401" text-anchor="middle">fifo: 1024 bajty</text>
+  <text class="d" x="725" y="420" text-anchor="middle">uart_tx: nadpróbkowanie 16×</text>
+  <text class="d" x="725" y="438" text-anchor="middle">mod_m_counter: dzielnik 11</text>
+
+  <path class="thin" d="M860,410 H1040" marker-end="url(#an)"/>
+  <text class="m" x="950" y="402" text-anchor="middle">tx</text>
+  <text class="s" x="950" y="426" text-anchor="middle">→ RsTx</text>
+
+  <!-- legenda -->
+  <g transform="translate(60,536)">
+    <rect x="0" y="-11" width="14" height="14" rx="2" fill="#e6f0fb" stroke="#9fb9da"/>
+    <text class="d" x="20" y="1">domena 100 MHz</text>
+    <rect x="135" y="-11" width="14" height="14" rx="2" fill="#fdeedd" stroke="#e3b88c"/>
+    <text class="d" x="155" y="1">domena 20 MHz</text>
+    <path class="thick" d="M265,-4 H297"/>
+    <text class="d" x="305" y="1">axi4stream_if</text>
+    <path class="thin" d="M410,-4 H442"/>
+    <text class="d" x="450" y="1">pojedyncze sygnały</text>
+  </g>
+</svg>

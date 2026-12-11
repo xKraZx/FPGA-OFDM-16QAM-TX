@@ -1,0 +1,137 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1210 630" width="1210" height="630" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <title>top_fpga_basys3: połączenia między modułami</title>
+  <style>
+    .t{font-weight:600;font-size:18px;fill:#0f172a}
+    .n{font-family:SFMono-Regular,Menlo,Consolas,monospace;font-weight:700;font-size:13px;fill:#0f172a}
+    .d{font-size:12px;fill:#334155}
+    .s{font-size:11px;fill:#475569}
+    .m{font-family:SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;fill:#0f172a}
+    .c1{font-weight:600;font-size:12px;fill:#1d4f91}
+    .c2{font-weight:600;font-size:12px;fill:#9a4a00}
+    .thick{stroke:#1e293b;stroke-width:2.6;fill:none}
+    .thin{stroke:#1e293b;stroke-width:1.4;fill:none}
+    .blk{fill:#fff;stroke:#334155;stroke-width:1.5}
+    .ip{fill:#f8fafc;stroke:#64748b;stroke-width:1.5;stroke-dasharray:6 4}
+    .pin{fill:#334155}
+  </style>
+  <defs>
+    <marker id="ak" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1e293b"/></marker>
+    <marker id="an" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1e293b"/></marker>
+  </defs>
+
+  <rect x="0" y="0" width="1210" height="630" rx="12" fill="#ffffff"/>
+  <text class="t" x="24" y="36">top_fpga_basys3: połączenia między modułami</text>
+
+  <!-- ramka modulu top -->
+  <rect x="170" y="56" width="860" height="510" rx="8" fill="none" stroke="#334155" stroke-width="1.5"/>
+  <text class="n" x="186" y="80">top_fpga_basys3</text>
+
+  <!-- domeny zegarowe -->
+  <rect x="180" y="215" width="460" height="341" rx="6" fill="#e6f0fb"/>
+  <rect x="640" y="215" width="380" height="341" rx="6" fill="#fdeedd"/>
+  <text class="c1" x="192" y="236">domena clk_100Mhz</text>
+  <text class="c2" x="652" y="236">domena clk_20Mhz</text>
+
+  <!-- piny wejsciowe -->
+  <rect class="pin" x="166" y="126" width="8" height="8"/>
+  <text class="m" x="158" y="128" text-anchor="end">clk</text>
+  <text class="s" x="158" y="143" text-anchor="end">W5, 100 MHz</text>
+  <rect class="pin" x="166" y="186" width="8" height="8"/>
+  <text class="m" x="158" y="188" text-anchor="end">btnC</text>
+  <text class="s" x="158" y="203" text-anchor="end">U18, reset</text>
+  <rect class="pin" x="166" y="366" width="8" height="8"/>
+  <text class="m" x="158" y="368" text-anchor="end">RsRx</text>
+  <text class="s" x="158" y="383" text-anchor="end">B18, UART z PC</text>
+
+  <!-- piny wyjsciowe -->
+  <rect class="pin" x="1026" y="326" width="8" height="8"/>
+  <text class="m" x="1042" y="334">JB_8bit_DAC_re[7:0]</text>
+  <text class="s" x="1042" y="349">Pmod JB, część Re</text>
+  <rect class="pin" x="1026" y="368" width="8" height="8"/>
+  <text class="m" x="1042" y="376">JC_8bit_DAC_im[7:0]</text>
+  <text class="s" x="1042" y="391">Pmod JC, część Im</text>
+  <rect class="pin" x="1026" y="466" width="8" height="8"/>
+  <text class="m" x="1042" y="474">RsTx</text>
+  <text class="s" x="1042" y="489">A18, UART do PC</text>
+  <rect class="pin" x="1026" y="536" width="8" height="8"/>
+  <text class="m" x="1042" y="544">Sig_Trigger</text>
+  <text class="s" x="1042" y="559">Pmod JA, pin 1</text>
+
+  <!-- zegar i reset -->
+  <rect class="ip" x="230" y="98" width="180" height="72" rx="6"/>
+  <text class="n" x="320" y="120" text-anchor="middle">clk_gen</text>
+  <text class="s" x="320" y="139" text-anchor="middle">Clocking Wizard (IP)</text>
+  <text class="s" x="320" y="157" text-anchor="middle">→ clk_100Mhz, clk_20Mhz</text>
+  <path class="thin" d="M174,130 H230" marker-end="url(#an)"/>
+
+  <path class="thin" d="M410,130 H475" marker-end="url(#an)"/>
+  <text class="s" x="442" y="123" text-anchor="middle">locked</text>
+  <rect class="blk" x="475" y="106" width="160" height="48" rx="6"/>
+  <text class="m" x="555" y="135" text-anchor="middle">rst = btnC | ~locked</text>
+  <path class="thin" d="M174,190 H555 V154" marker-end="url(#an)"/>
+  <path class="thin" d="M635,130 H675" marker-end="url(#an)"/>
+  <text class="d" x="683" y="134">rst → wszystkie moduły</text>
+
+  <!-- data_receiver_module -->
+  <rect class="blk" x="195" y="325" width="180" height="90" rx="6"/>
+  <text class="n" x="285" y="352" text-anchor="middle">data_receiver_module</text>
+  <text class="d" x="285" y="373" text-anchor="middle">UART RX, 115200 bodów</text>
+  <text class="d" x="285" y="391" text-anchor="middle">shift_buffer: 24 bajty</text>
+  <path class="thin" d="M174,370 H195" marker-end="url(#an)"/>
+
+  <!-- receiver -> ofdm -->
+  <path class="thick" d="M375,370 H450" marker-end="url(#ak)"/>
+  <text class="s" x="412" y="362" text-anchor="middle">192 b</text>
+  <text class="s" x="412" y="386" text-anchor="middle">(24 B)</text>
+
+  <!-- ofdm_module -->
+  <rect class="blk" x="450" y="305" width="340" height="130" rx="6"/>
+  <text class="n" x="620" y="333" text-anchor="middle">ofdm_module</text>
+  <text class="d" x="620" y="357" text-anchor="middle">qam_mapper → ifft_frame_builder → parallel2serial</text>
+  <text class="d" x="620" y="376" text-anchor="middle">→ ifft (xFFT) → async_fifo → splitter</text>
+  <text class="s" x="620" y="396" text-anchor="middle">async_fifo: przejście 100 MHz → 20 MHz</text>
+  <text class="s" x="782" y="425" text-anchor="end">data_valid</text>
+
+  <!-- ofdm -> dac_scaler -->
+  <path class="thin" d="M790,340 H850" marker-end="url(#an)" stroke-width="1.8"/>
+  <text class="s" x="820" y="332" text-anchor="middle">Re, Im</text>
+  <text class="s" x="820" y="356" text-anchor="middle">2 × 16 b</text>
+
+  <!-- dac_scaler -->
+  <rect class="blk" x="850" y="305" width="150" height="90" rx="6"/>
+  <text class="n" x="925" y="333" text-anchor="middle">dac_scaler</text>
+  <text class="d" x="925" y="354" text-anchor="middle">16 b ze znakiem</text>
+  <text class="d" x="925" y="372" text-anchor="middle">→ 8 b bez znaku</text>
+  <path class="thin" d="M1000,330 H1026" marker-end="url(#an)"/>
+  <path class="thin" d="M1000,372 H1026" marker-end="url(#an)"/>
+
+  <!-- dac_scaler -> loopback -->
+  <path class="thin" d="M925,395 V430" marker-end="url(#an)"/>
+  <text class="s" x="933" y="417">{Re, Im} 16 b</text>
+
+  <!-- loopback_module -->
+  <rect class="blk" x="850" y="430" width="150" height="80" rx="6"/>
+  <text class="n" x="925" y="456" text-anchor="middle">loopback_module</text>
+  <text class="d" x="925" y="476" text-anchor="middle">80 próbek → 160 B</text>
+  <text class="d" x="925" y="494" text-anchor="middle">UART TX, 115200</text>
+  <path class="thin" d="M1000,470 H1026" marker-end="url(#an)"/>
+
+  <!-- data_valid -> loopback i Sig_Trigger -->
+  <path class="thin" d="M790,420 H815 V470 H850" marker-end="url(#an)"/>
+  <path class="thin" d="M815,470 V540 H1026" marker-end="url(#an)"/>
+  <circle cx="815" cy="470" r="3.5" fill="#1e293b"/>
+
+  <!-- legenda -->
+  <g transform="translate(170,598)">
+    <rect x="0" y="-11" width="14" height="14" rx="2" fill="#e6f0fb" stroke="#9fb9da"/>
+    <text class="d" x="20" y="1">domena 100 MHz</text>
+    <rect x="135" y="-11" width="14" height="14" rx="2" fill="#fdeedd" stroke="#e3b88c"/>
+    <text class="d" x="155" y="1">domena 20 MHz</text>
+    <rect x="265" y="-11" width="14" height="14" rx="2" class="ip"/>
+    <text class="d" x="285" y="1">blok IP Xilinx</text>
+    <path class="thick" d="M390,-4 H422"/>
+    <text class="d" x="430" y="1">axi4stream_if</text>
+    <path class="thin" d="M535,-4 H567" stroke-width="1.8"/>
+    <text class="d" x="575" y="1">re_im_data_if i pojedyncze sygnały</text>
+  </g>
+</svg>
